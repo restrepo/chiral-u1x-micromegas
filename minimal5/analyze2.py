@@ -9,8 +9,10 @@ scalar.pdf and scalar.txt.
 * SI cross sections from the proton amplitudes: the Z' part f - h scales with eps,
   the Higgs-portal part h with sin(theta); the cross term cancels between particle
   and antiparticle, so sigma = sigma_Z'(eps) + sigma_H(theta).
-* Plane: eps_min (thermalization), eps_max (LZ, theta = 0), Delta N_eff(T1(M_Z', eps))
-  and the line T1 = M_A/20 above which freeze-out needs the xi < 1 correction.
+* Plane: eps_min (thermalization), eps_max (LZ, theta = 0), and Delta N_eff at the
+  decoupling temperature T_dec of cosmology/decoupling.py (inverse decay plus off-shell
+  scattering, with g_X on the relic line), and the line T_dec = M_A/20 below which
+  freeze-out needs the xi < 1 correction.
 * Scalar: relic g_X versus m_s at sin(theta) = 0.01 and the LZ bound on sin(theta)
   at eps = eps_min.
 """
@@ -18,6 +20,7 @@ import glob
 import sys
 
 import numpy as np
+import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -101,11 +104,11 @@ a = np.vstack([np.array([list(map(float, l.split())) for l in open(f) if len(l.s
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 
 # ---------------- (M_Z', eps) plane, sin(theta) = 0
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
+from decoupling import T_dec
 pl = a[a[:, 6] == 0]
 MZgrid = np.logspace(0, 2, 120)
 EPS = np.logspace(-9, -2, 140)
-T1map = np.array([[T1(M, e) for M in MZgrid] for e in EPS])
-DNmap = dneff(T1map)
 emin = np.array([eps_min(M) for M in MZgrid])
 rows = []
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), sharey=True)
@@ -120,6 +123,9 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
         line.append((MA, MZ, r[2], r[8] / r[7], 1e-6 / np.sqrt(RZ)))
     line = np.array(line)
     rows += list(line)
+    gl = 10**np.interp(np.log(MZgrid), np.log(line[:, 1]), np.log10(line[:, 2]))
+    T1map = np.array([[T_dec(M, e, g) for M, g in zip(MZgrid, gl)] for e in EPS])
+    DNmap = dneff(T1map)
     a_ = ax[k]
     lev = [0.06, 0.065, 0.07, 0.075, 0.08, 0.09, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5]
     cs = a_.contourf(MZgrid, EPS, DNmap, levels=lev, cmap="viridis",
@@ -134,7 +140,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.plot(line[:, 1], line[:, 4], "C3", lw=1.5)
     # freeze-out after T1 (dark sector already decoupled): T1 > M_A/20
     ct = a_.contour(MZgrid, EPS, T1map, levels=[MA / 20], colors="C1", linewidths=1.8, linestyles=":")
-    a_.clabel(ct, fmt={MA / 20: r"$T_1=M_A/20$"}, fontsize=9)
+    a_.clabel(ct, fmt={MA / 20: r"$T_{\rm dec}=M_A/20$"}, fontsize=9)
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-2)
     a_.set_title(rf"$M_A={MA:g}\,$GeV, $M_B=1.5\,M_A$")
