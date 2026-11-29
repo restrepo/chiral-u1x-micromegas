@@ -1,0 +1,18 @@
+
+% SM + U(1)_X with a vector-like Dirac dark matter fermion, for CalcHEP/micrOMEGAs.
+% Vector-like counterpart of the chiral model of arXiv:2506.04718 (../../model/lanhep).
+% Run from a directory holding sm.inc and vl.inc:  lhep -ca source.lhp
+
+keys gauge_fixing=unitary, CKMdim=1.
+
+option chepPDWidth=165.
+
+model 'SM+vectorlike U1X'/1.
+
+read 'sm.inc'.
+
+read 'vl.inc'.
+
+CheckHerm.
+
+CheckMasses.
