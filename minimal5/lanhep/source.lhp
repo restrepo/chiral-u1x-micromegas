@@ -1,0 +1,17 @@
+% SM + minimal chiral U(1)_X dark sector with one dark-radiation fermion:
+% right-handed Weyl fermions of charges (2, 4, -7, -9, 10), dark Higgs of charge 5.
+% Run from a directory holding sm.inc and u5.inc:  lhep -ca source.lhp
+
+keys gauge_fixing=unitary, CKMdim=1.
+
+option chepPDWidth=165.
+
+model 'SM+chiral U1X (2,4,-7,-9,10)'/1.
+
+read 'sm.inc'.
+
+read 'u5.inc'.
+
+CheckHerm.
+
+CheckMasses.

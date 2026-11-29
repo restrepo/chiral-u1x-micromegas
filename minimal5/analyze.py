@@ -1,0 +1,130 @@
+"""Relic line, LZ edge, thermalization edge and Delta N_eff for the minimal
+chiral U(1)_X model (charges 2, 4, -7, -9, 10), from the scan5 grids.
+
+Usage: python analyze.py SCAN_DIR DHS.thg OUT_DIR
+Reads scan_M{10,30}_r{1.2,1.5,1.9}.txt (columns of scan5.c, eps = 1e-6) and writes
+band.txt, relic.pdf and band.pdf.
+
+* Relic line: Omega_A h^2 + Omega_B h^2 = 0.12, log-interpolated in g_X at each M_A
+  (annihilation into the SM is suppressed by eps^2, so the line does not depend on eps).
+* LZ edge: sum_i (Omega_i/Omega) sigma_i / sigma_LZ(M_i) = 1, with sigma_i proportional to eps^2.
+* Thermalization edge: the smallest eps for which Gamma_ID > H at some T
+  (factors of Fig. 1 of arXiv:2506.04718, as in the companion notes).
+* Delta N_eff = (10.75/g*s(T1))^(4/3) for one massless fermion.
+"""
+import glob
+import os
+import sys
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+
+scan_dir, thg, out_dir = sys.argv[1:4]
+
+# LZ 2024 SI limit (arXiv:2410.17036) as tabulated in micrOMEGAs 7.1.1, in pb;
+# above 129 GeV the limit grows linearly with the mass.
+LZ_M = np.array([9., 11, 13, 16, 17, 19, 21, 23, 26, 29, 32, 36, 40, 43, 46, 65, 91, 129])
+LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.856e-48, 5.045e-48, 3.919e-48,
+                        3.264e-48, 2.910e-48, 2.581e-48, 2.427e-48, 2.293e-48, 2.212e-48,
+                        2.181e-48, 2.217e-48, 2.268e-48, 2.546e-48, 3.214e-48, 4.208e-48])
+
+
+def lz(M):
+    M = np.asarray(M, float)
+    v = np.exp(np.interp(M, LZ_M, np.log(LZ_S), left=np.nan))
+    return np.where(M > LZ_M[-1], LZ_S[-1] * M / LZ_M[-1], v)
+
+
+# thermal history
+d = np.loadtxt(thg)
+d = d[d[:, 0] > 0][::-1]
+hs = lambda T: np.interp(np.log(T), np.log(d[:, 0]), d[:, 1])
+MP, GSTAR, ALPHA_Y = 2.435e18, 106.75, 0.357**2 / (4 * np.pi)
+H = lambda T: np.sqrt(np.pi**2 * GSTAR / 90) * T**2 / MP
+
+
+def lnratio(T, M, eps):
+    """log(Gamma_ID/H) with the factors of the companion notes, T < M branch."""
+    x = M / T
+    g0 = ALPHA_Y * eps**2 * M / 6
+    return np.log(1.076 * g0 * x**1.5) - x - np.log(H(T))
+
+
+def T1(M, eps):
+    """Lower edge of the window: the crossing below the peak of Gamma_ID/H."""
+    Ts = np.logspace(np.log10(M / 200), np.log10(M / 1.5), 400)
+    tp = Ts[np.argmax([lnratio(T, M, eps) for T in Ts])]
+    return brentq(lambda T: lnratio(T, M, eps), M / 200, tp)
+
+
+def eps_min(M):
+    Ts = np.logspace(np.log10(M / 100), np.log10(M / 1.5), 400)
+    peak = max(lnratio(T, M, 1.0) for T in Ts)  # ratio scales as eps^2
+    return np.exp(-peak / 2)
+
+
+dneff = lambda T: (10.75 / hs(T))**(4 / 3)
+
+rows_out = []
+plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+figR, axR = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
+figB, axB = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
+for k, M in enumerate((10, 30)):
+    emin = eps_min(M)
+    for r, c in (("1.2", "C0"), ("1.5", "C1"), ("1.9", "C2")):
+        f = f"{scan_dir}/scan_M{M}_r{r}.txt"
+        if not os.path.exists(f):
+            continue
+        a = np.array([list(map(float, l.split())) for l in open(f) if len(l.split()) == 12])
+        a = a[np.isfinite(a[:, 5])]
+        line = []
+        for ma in np.unique(a[:, 0]):
+            b = a[a[:, 0] == ma]
+            b = b[np.argsort(b[:, 2])]
+            lo = np.log(b[:, 5]) - np.log(0.12)
+            s = np.where(np.diff(np.sign(lo)) != 0)[0]
+            if not len(s):
+                continue
+            i = s[-1]  # largest g_X crossing: the thermal relic branch
+            t = lo[i] / (lo[i] - lo[i + 1])
+            lg = np.log10(b[i, 2]) + t * (np.log10(b[i + 1, 2]) - np.log10(b[i, 2]))
+            interp = lambda col: np.exp(np.log(b[i, col]) + t * (np.log(b[i + 1, col]) - np.log(b[i, col])))
+            om, oa, ob = interp(5), interp(6), interp(7)
+            sa, sb = interp(8), interp(9)
+            mb = b[0, 1]
+            Rlz = (oa / om) * sa / lz(ma) + (ob / om) * sb / lz(mb)
+            emax = 1e-6 / np.sqrt(Rlz) if np.isfinite(Rlz) else np.nan
+            T1lo = T1(M, emin * 1.0001)
+            T1hi = T1(M, emax) if np.isfinite(emax) and emax > emin else np.nan
+            line.append((ma, mb, 10**lg, oa / om, emin, emax, T1lo, T1hi, dneff(T1lo),
+                         dneff(T1hi) if np.isfinite(T1hi) else np.nan))
+        line = np.array(line)
+        for row in line:
+            rows_out.append((M, float(r)) + tuple(row))
+        axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$M_B/M_A={r}$")
+        axB[k].plot(line[:, 0], line[:, 5], color=c, label=rf"$\epsilon_{{\max}}$, $M_B/M_A={r}$")
+    axB[k].axhline(emin, color="k", ls="--", lw=1)
+    axB[k].text(10.5, emin * 1.3, r"$\epsilon_{\min}$ (thermalization)", fontsize=10)
+    axR[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
+    axB[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
+    for ax in (axR[k], axB[k]):
+        ax.set_xscale("log")
+        ax.set_xlabel(r"$M_A$ (GeV)")
+    axB[k].set_yscale("log")
+axR[0].set_ylabel(r"$\log_{10} g_X$ on $\Omega_A h^2+\Omega_B h^2=0.12$")
+axB[0].set_ylabel(r"$\epsilon$")
+axR[0].legend(frameon=False)
+axB[0].legend(frameon=False, fontsize=9)
+figR.tight_layout(); figR.savefig(f"{out_dir}/relic.pdf")
+figB.tight_layout(); figB.savefig(f"{out_dir}/band.pdf")
+hdr = "MZp r MA MB gX fA eps_min eps_max T1(eps_min) T1(eps_max) dNeff(eps_min) dNeff(eps_max)"
+np.savetxt(f"{out_dir}/band.txt", np.array(rows_out), fmt="%.4g", header=hdr)
+print(hdr)
+for row in rows_out:
+    if row[2] in (5, 10, 20, 40, 60, 100) or abs(np.log10(row[2]) - np.round(np.log10(row[2]) * 6) / 6) < 0.02:
+        pass
+for row in rows_out[::8]:
+    print(" ".join("%.3g" % x for x in row))
