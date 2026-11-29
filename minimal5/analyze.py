@@ -68,7 +68,19 @@ def eps_min(M):
 
 dneff = lambda T: (10.75 / hs(T))**(4 / 3)
 
+
+def xi_fo(M, T1v, xf=20.0):
+    """xi = T_DS/T at the freeze-out of a component of mass M (1 if before T1)."""
+    x = 1.0
+    for _ in range(30):
+        Tf = M / (xf * x)
+        if Tf >= T1v:
+            return 1.0
+        x = (hs(Tf) / hs(T1v))**(1 / 3)
+    return x
+
 rows_out = []
+xi_rows = []
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 figR, axR = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 figB, axB = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
@@ -102,6 +114,22 @@ for k, M in enumerate((10, 30)):
             line.append((ma, mb, 10**lg, oa / om, emin, emax, T1lo, T1hi, dneff(T1lo),
                          dneff(T1hi) if np.isfinite(T1hi) else np.nan))
         line = np.array(line)
+        # xi < 1 correction at the scan value eps = 1e-6: Omega_i -> xi(T_f,i) Omega_i
+        t1 = T1(M, 1e-6)
+        lx = []
+        for ma in np.unique(a[:, 0]):
+            b = a[a[:, 0] == ma]
+            b = b[np.argsort(b[:, 2])]
+            om = xi_fo(ma, t1) * b[:, 6] + xi_fo(b[0, 1], t1) * b[:, 7]
+            lo = np.log(om) - np.log(0.12)
+            s = np.where(np.diff(np.sign(lo)) != 0)[0]
+            if len(s):
+                i = s[-1]
+                t = lo[i] / (lo[i] - lo[i + 1])
+                lx.append((ma, np.log10(b[i, 2]) + t * (np.log10(b[i + 1, 2]) - np.log10(b[i, 2]))))
+        lx = np.array(lx)
+        axR[k].plot(lx[:, 0], lx[:, 1], color=c, ls="--", lw=1)
+        xi_rows.extend((M, float(r), m, g) for m, g in lx)
         for row in line:
             rows_out.append((M, float(r)) + tuple(row))
         axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$M_B/M_A={r}$")
@@ -116,7 +144,9 @@ for k, M in enumerate((10, 30)):
     axB[k].set_yscale("log")
 axR[0].set_ylabel(r"$\log_{10} g_X$ on $\Omega_A h^2+\Omega_B h^2=0.12$")
 axB[0].set_ylabel(r"$\epsilon$")
+axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
 axR[0].legend(frameon=False)
+np.savetxt(f"{out_dir}/relic_xi.txt", np.array(xi_rows), fmt="%.4g", header="MZp r MA log10gX(xi, eps=1e-6)")
 axB[0].legend(frameon=False, fontsize=9)
 figR.tight_layout(); figR.savefig(f"{out_dir}/relic.pdf")
 figB.tight_layout(); figB.savefig(f"{out_dir}/band.pdf")

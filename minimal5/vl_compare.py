@@ -1,7 +1,7 @@
 """Minimal vector-like model (Q_V = 9/2, Q_N = 0) against the chiral model (2,4,-7,-9,10).
 
 Usage: python vl_compare.py OUT_DIR
-Reads vl/scan_vl_M{10,30}.txt.gz (scan.c of U1XVL), vl/id_QV4_M10.txt (idvl.c) and
+Reads vl/scan_vl_M{10,30}.txt.gz (scan.c of U1XVL), vl/id_QV4_M{10,30}.txt (idvl.c) and
 results/band.txt, and writes vl_relic.pdf and vl_id.pdf.
 """
 import gzip
@@ -56,24 +56,25 @@ ax[0].legend(frameon=False, fontsize=9, loc="lower right")
 fig.tight_layout()
 fig.savefig(f"{out}/vl_relic.pdf")
 
-d = np.loadtxt("vl/id_QV4_M10.txt")
-pole, rest = d[d[:, 0] == 5], d[d[:, 0] > 5]
-fig, ax = plt.subplots(figsize=(6.2, 4.3))
-ax.plot(rest[:, 0], rest[:, 4], "o-", color="C1", ms=4, label="Planck CMB")
-ax.plot(rest[:, 0], rest[:, 5], "s-", color="C2", ms=4, label="Fermi-LAT dwarfs")
-ax.plot(pole[:, 0], pole[:, 4], "o", color="C1", ms=8, mfc="none")
-ax.plot(pole[:, 0], pole[:, 5], "s", color="C2", ms=8, mfc="none")
-ax.text(5.6, pole[0, 4] * 0.6, r"$2M_\chi=M_{Z'}$", fontsize=10)
-ax.text(8.2, 2e-2, "dwarfs: below\nsensitivity", fontsize=8, color="C2")
-ax.axhline(1, color="k", lw=1)
-ax.axvspan(0.74 * 10, 10, color="C0", alpha=0.10)
-ax.set_xscale("log")
-ax.set_yscale("log")
-ax.set_ylim(1e-10, 1e4)
-ax.set_xlim(4.5, 60)
-ax.set_xlabel(r"$M_\chi$ (GeV)")
-ax.set_ylabel("signal / 95% CL limit")
-ax.set_title(r"vector-like, $Q_N=0$, $M_{Z'}=10\,$GeV, on $\Omega h^2=0.12$", fontsize=11)
-ax.legend(frameon=False, fontsize=10, loc="center right")
+fig, axs = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
+for ax, M in zip(axs, (10, 30)):
+    d = np.loadtxt(f"vl/id_QV4_M{M}.txt")
+    pole, rest = d[d[:, 0] == M / 2], d[d[:, 0] > M / 2]
+    ax.plot(rest[:, 0], rest[:, 4], "o-", color="C1", ms=4, label="Planck CMB")
+    ax.plot(rest[:, 0], rest[:, 5], "s-", color="C2", ms=4, label="Fermi-LAT dwarfs")
+    ax.plot(pole[:, 0], pole[:, 4], "o", color="C1", ms=8, mfc="none")
+    ax.plot(pole[:, 0], pole[:, 5], "s", color="C2", ms=8, mfc="none")
+    ax.text(M / 2 * 1.08, pole[0, 4] * 0.6, r"$2M_\chi=M_{Z'}$", fontsize=10)
+    ax.text(0.76 * M, 3e-2, "dwarfs: below\nsensitivity", fontsize=8, color="C2")
+    ax.axhline(1, color="k", lw=1)
+    ax.axvspan(0.74 * M, M, color="C0", alpha=0.10)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_ylim(1e-10, 1e4)
+    ax.set_xlim(0.45 * M, 60)
+    ax.set_xlabel(r"$M_\chi$ (GeV)")
+    ax.set_title(rf"$M_{{Z'}}={M}\,$GeV")
+axs[0].set_ylabel("signal / 95% CL limit")
+axs[0].legend(frameon=False, fontsize=10, loc="center right")
 fig.tight_layout()
 fig.savefig(f"{out}/vl_id.pdf")
