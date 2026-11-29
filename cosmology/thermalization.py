@@ -25,7 +25,16 @@ and the reduced Planck mass. The Z' width in |D(s)|^2 is that of its
 decays into the massless dark Weyl fermions (charges 7 and 8); the height
 of the resonance spike depends on the temperature grid.
 
-Usage:  python3 thermalization.py [--normalization paper|derived] [--outdir DIR]
+With --model minimal5 the dark sector is that of the (2, 4, -7, -9, 10) model
+with q_S = 5: the only massless state is the dark neutrino nu_D = psi_10, a
+single RH Weyl fermion of charge 10. Gamma_ID and H do not involve dark
+charges and are unchanged. In Gamma_I, Q_X^2 is the sum of Q^2 over the
+massless dark Weyl fermions (Appendix B of the draft), 10^2 = 100 for nu_D
+(113 for the charges 7 and 8 of the old model, 64 in the paper), and the
+Z' width is that into nu_D alone. The Gamma_I of the old model (paper charges) is
+drawn in gray for comparison.
+
+Usage:  python3 thermalization.py [--normalization paper|derived] [--model old|minimal5] [--outdir DIR]
 """
 import argparse
 from pathlib import Path
@@ -65,9 +74,15 @@ def gamma0(M, eps):
     return ALPHA_Y * QY**2 * eps**2 * M / 6
 
 
-def width_zp(M, gX):
+MODELS = {  # (Q_X^2 in Gamma_I, charges of the massless Weyl fermions)
+    "old": (QX**2, QX_MASSLESS),
+    "minimal5": (10**2, (10,)),
+}
+
+
+def width_zp(M, gX, massless=QX_MASSLESS):
     """Z' width into the massless dark Weyl fermions."""
-    return sum((gX * q)**2 for q in QX_MASSLESS) * M / (24 * np.pi)
+    return sum((gX * q)**2 for q in massless) * M / (24 * np.pi)
 
 
 def gamma_id_paper(T, M, eps):
@@ -94,10 +109,11 @@ def gamma_id_derived(T, M, eps):
     return np.array(out)
 
 
-def gamma_i(T, M, gX, eps, normalization):
+def gamma_i(T, M, gX, eps, normalization, model="old"):
+    qx2, massless = MODELS[model]
     aX = gX**2 / (4 * np.pi)
-    G = width_zp(M, gX)
-    base = aX * ALPHA_Y * eps**2 * QX**2
+    G = width_zp(M, gX, massless)
+    base = aX * ALPHA_Y * eps**2 * qx2
     if normalization == "paper":
         s = 4 * (3.15 * T)**2
         return 0.9657 * base * s * T**3 / (12 * np.pi * ((s - M**2)**2 + (M * G)**2))
@@ -122,11 +138,14 @@ def window(T, rate, H):
     return t1, t0
 
 
-def panel(ax, M, gX, eps, normalization, T):
+def panel(ax, M, gX, eps, normalization, T, model="old"):
     gid = gamma_id_paper(T, M, eps) if normalization == "paper" else gamma_id_derived(T, M, eps)
-    gi = gamma_i(T, M, gX, eps, normalization)
+    gi = gamma_i(T, M, gX, eps, normalization, model)
     H = hubble(T)
-    ax.loglog(T, gi, "k-", lw=1.2, label=r"$\Gamma_I$")
+    if model != "old":
+        ax.loglog(T, gamma_i(T, M, gX, eps, normalization), "-", color="0.65", lw=1.0,
+                  label=r"$\Gamma_I$, He et al.")
+    ax.loglog(T, gi, "k-", lw=1.2, label=r"$\Gamma_I$" if model == "old" else r"$\Gamma_I$, $\nu_D$")
     ax.loglog(T, gid, "r:", lw=1.5, label=r"$\Gamma_{ID}$")
     ax.loglog(T, H, "b--", lw=1.5, label="Hubble rate")
     ax.set_xlim(0.1, 1e3)
@@ -143,22 +162,23 @@ def panel(ax, M, gX, eps, normalization, T):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--normalization", choices=["paper", "derived"], default="paper")
+    p.add_argument("--model", choices=["old", "minimal5"], default="old")
     p.add_argument("--outdir", default="figures")
     p.add_argument("--points", type=int, default=1000, help="temperatures on a log grid from 0.1 to 1000 GeV")
     a = p.parse_args()
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
     T = np.logspace(-1, 3, a.points)
-    suffix = "" if a.normalization == "paper" else "_derived"
+    suffix = ("" if a.normalization == "paper" else "_derived") + ("" if a.model == "old" else "_minimal5")
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 7.5))
     print(f"normalization: {a.normalization}")
     print(f"{'M_Zp':>6} {'g_X':>7} {'eps':>7}   T1 [GeV]   T0 [GeV]   (Gamma_ID > H for T1 < T < T0)")
     for n, (M, gX, eps) in enumerate(PANELS, 1):
         ax = axes.flat[n - 1]
-        cr = panel(ax, M, gX, eps, a.normalization, T)
+        cr = panel(ax, M, gX, eps, a.normalization, T, a.model)
         f1, a1 = plt.subplots(figsize=(4.6, 3.5))
-        panel(a1, M, gX, eps, a.normalization, T)
+        panel(a1, M, gX, eps, a.normalization, T, a.model)
         f1.tight_layout()
         f1.savefig(out / f"thermalize{n}{suffix}.pdf")
         plt.close(f1)
