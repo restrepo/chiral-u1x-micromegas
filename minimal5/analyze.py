@@ -79,6 +79,7 @@ def xi_fo(M, T1v, xf=20.0):
         x = (hs(Tf) / hs(T1v))**(1 / 3)
     return x
 
+EPS_PANEL = {10: 1e-6, 30: 5e-6}
 rows_out = []
 xi_rows = []
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
@@ -86,7 +87,7 @@ figR, axR = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 figB, axB = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 for k, M in enumerate((10, 30)):
     emin = eps_min(M)
-    for r, c in (("1.2", "C0"), ("1.5", "C1"), ("1.9", "C2")):
+    for r, c in (("1.2", "C0"), ("1.5", "C1"), ("1.9", "C4")):
         f = f"{scan_dir}/scan_M{M}_r{r}.txt"
         if not os.path.exists(f):
             continue
@@ -134,6 +135,19 @@ for k, M in enumerate((10, 30)):
             rows_out.append((M, float(r)) + tuple(row))
         axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$M_B/M_A={r}$")
         axB[k].plot(line[:, 0], line[:, 5], color=c, label=rf"$\epsilon_{{\max}}$, $M_B/M_A={r}$")
+    # sigma_SI,p of Psi_A (pb) and the LZ line, as Fig. 3 of the companion notes:
+    # sigma scales as (g_X eps)^2, so sigma_A = c_A(M_A) g_X^2 (eps/1e-6)^2 at the panel eps
+    eps_p = EPS_PANEL[M]
+    a = np.array([list(map(float, l.split())) for l in open(f"{scan_dir}/scan_M{M}_r1.5.txt") if len(l.split()) == 12])
+    mas = np.unique(a[:, 0])
+    cA = np.array([np.median(a[a[:, 0] == m, 8] / a[a[:, 0] == m, 2]**2) for m in mas]) * (eps_p / 1e-6)**2
+    lgg = np.linspace(-4, 0, 200)
+    sig = np.log10(cA[None, :]) + 2 * lgg[:, None]
+    cs = axR[k].contour(mas, lgg, sig, levels=np.arange(-15, -7), colors="#b2182b", linestyles="--", linewidths=0.9)
+    axR[k].clabel(cs, fmt=lambda v: rf"$10^{{{v:.0f}}}$", fontsize=8)
+    ok = mas >= LZ_M[0]
+    axR[k].plot(mas[ok], 0.5 * np.log10(lz(mas[ok]) / (cA[ok])), color="#1a9850", lw=1.8)
+    axR[k].text(0.97, 0.04, rf"$\epsilon={eps_p/1e-6:g}\times10^{{-6}}$", transform=axR[k].transAxes, ha="right", fontsize=10)
     axB[k].axhline(emin, color="k", ls="--", lw=1)
     axB[k].text(10.5, emin * 1.3, r"$\epsilon_{\min}$ (thermalization)", fontsize=10)
     axR[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
@@ -145,10 +159,14 @@ for k, M in enumerate((10, 30)):
 axR[0].set_ylabel(r"$\log_{10} g_X$ on $\Omega_A h^2+\Omega_B h^2=0.12$")
 axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
-axR[0].legend(frameon=False)
+axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_A)$ (pb)")
+axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, $\Psi_A$ as all dark matter")
+for ax in axR:
+    ax.set_ylim(-4, -0.5)
+figR.legend(*axR[0].get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02))
 np.savetxt(f"{out_dir}/relic_xi.txt", np.array(xi_rows), fmt="%.4g", header="MZp r MA log10gX(xi, eps=1e-6)")
 axB[0].legend(frameon=False, fontsize=9)
-figR.tight_layout(); figR.savefig(f"{out_dir}/relic.pdf")
+figR.tight_layout(rect=(0, 0.12, 1, 1)); figR.savefig(f"{out_dir}/relic.pdf")
 figB.tight_layout(); figB.savefig(f"{out_dir}/band.pdf")
 hdr = "MZp r MA MB gX fA eps_min eps_max T1(eps_min) T1(eps_max) dNeff(eps_min) dNeff(eps_max)"
 np.savetxt(f"{out_dir}/band.txt", np.array(rows_out), fmt="%.4g", header=hdr)
