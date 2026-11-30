@@ -4,7 +4,10 @@ arXiv:2506.04718: relic line, sigma_SI contours at eps = 1e-6 and the LZ line in
 
 Usage: python m500.py DATA_DIR DHS.thg OUT_DIR
 DATA_DIR holds chiral_M500.txt.gz (scan5.c, M_B = 1.5 M_A) and vl_M500.txt.gz (scan.c of
-U1XVL, Q_V = 9/2). Writes m500.pdf and prints the relic line with eps_max, T1 and Delta N_eff.
+U1XVL, Q_V = 9/2), both with M_hX = 70 GeV and sin(theta) = 1e-8. Writes m500_chiral.pdf and
+m500_vl.pdf and prints the relic line with eps_max, T1 and Delta N_eff.
+The LZ limit, with (Z/A)^2 for xenon and both components, needs eps ~ 1e-3 on these lines, so at eps = 1e-6 it lies above the plot; each
+panel quotes eps_max on the relic line instead.
 """
 import gzip
 import sys
@@ -15,7 +18,7 @@ import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 
 data, thg, out = sys.argv[1:4]
-MZ, EPS = 500.0, 1e-6
+MZ, EPS, MH = 500.0, 1e-6, 70.0
 
 LZ_M = np.array([9., 11, 13, 16, 17, 19, 21, 23, 26, 29, 32, 36, 40, 43, 46, 65, 91, 129])
 LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.856e-48, 5.045e-48, 3.919e-48,
@@ -79,45 +82,60 @@ def relic(mu, gu, om):
     return np.array(line)
 
 
+# Z' exchange couples to protons only: the xenon rate is (Z/A)^2 of sigma_SI,p (as in analyze.py)
+ISO = (54 / 131.29)**2
 # chiral: MAd MBd gX MZp eps Omega OmegaA OmegaB sigA sigB wZp BRinv
 c = load(f"{data}/chiral_M500.txt.gz", 12)
 # vector-like: MDm gX Omega Omega_DM 0 sigmaSI_p
 v = load(f"{data}/vl_M500.txt.gz", 6)
-models = [("chiral, $M_B=1.5\\,M_A$", c[:, 0], c[:, 2], c[:, 5], c[:, 8], r"$M_A$"),
-          ("vector-like, $Q_N=0$", v[:, 0], v[:, 1], v[:, 2], v[:, 5], r"$M_\chi$")]
+# R = LZ signal/limit at EPS, both components weighted by their abundance
+Rc = ISO * (c[:, 6] * c[:, 8] / lz(c[:, 0]) + c[:, 7] * c[:, 9] / lz(c[:, 1])) / c[:, 5]
+Rv = ISO * v[:, 5] / lz(v[:, 0])
+models = [("chiral, $M_B=1.5\\,M_A$", c[:, 0], c[:, 2], c[:, 5], c[:, 8], Rc, r"$M_A$"),
+          ("vector-like, $Q_N=0$", v[:, 0], v[:, 1], v[:, 2], v[:, 5], Rv, r"$M_\chi$")]
 
 emin = eps_min(MZ)
 print(f"eps_min = {emin:.3g}")
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
-fig, axs = plt.subplots(1, 2, figsize=(11, 4.5), sharey=True)
-for ax, (name, m, g, om, si, xl) in zip(axs, models):
+for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
+    fig, ax = plt.subplots(figsize=(6, 4.5))
     mu, gu, OM = grid(m, g, om)
     _, _, SI = grid(m, g, si)
+    _, _, RR = grid(m, g, rr)
     X, Y = np.meshgrid(mu, gu)
-    cs = ax.contour(X, Y, np.log10(SI), levels=np.arange(-19, -9), colors="r",
+    cs = ax.contour(X, Y, np.log10(SI), levels=np.arange(-19, -13), colors="r",
                     linestyles="--", linewidths=1.0)
-    ax.clabel(cs, fmt=lambda q: rf"$10^{{{int(round(q))}}}$", fontsize=9, colors="k")
-    ax.contour(X, Y, np.log10(OM), levels=[np.log10(0.12)], colors="k", linewidths=1.8)
-    # LZ line: g_X at which sigma_SI equals the LZ limit (sigma scales as g_X^2)
-    ref = np.nanmedian(SI / 10**(2 * Y), axis=0)
-    ax.plot(mu, 0.5 * np.log10(lz(mu) / ref), color="g", lw=1.5)
-    ax.axvline(MZ, color="0.5", lw=0.8, ls=":")
-    ax.axvline(MZ / 2, color="0.5", lw=0.8, ls=":")
+    ax.clabel(cs, fmt=lambda q: rf"$10^{{{int(round(q))}}}$", fontsize=9, colors="k",
+              inline_spacing=8, manual=[(1100, 0.5 * (q + 14.6)) for q in cs.levels
+                                         if 0.5 * (q + 14.6) < (0.4 if tag == "vl" else -0.1)])
+    ax.contour(X, Y, np.log10(OM), levels=[np.log10(0.12)], colors="k", linewidths=1.8,
+               linestyles="solid")
+    marks = [(MZ / 2, r"$M_{Z'}/2$"), (MZ, r"$M_{Z'}$")]
+    marks += [(MZ / 3, r"$M_B=M_{Z'}/2$")] if tag == "chiral" else [((MZ + MH) / 2, r"$Z's$")]
+    for k, (x, lab) in enumerate(marks):
+        ax.axvline(x, color="0.5", lw=0.8, ls=":")
+        left = tag == "chiral" and k == 2 or tag == "vl" and k == 0
+        ax.text(x * (0.97 if left else 1.03), (0.45 if tag == "vl" else -0.05), lab, fontsize=9, color="0.3", rotation=90,
+                va="top", ha="right" if left else "left")
     ax.set_xscale("log")
     ax.set_xlim(20, 2000)
-    ax.set_ylim(-3, 0.5 if "vector" in name else 0)
+    ax.set_ylim(-2.5, 0.5 if tag == "vl" else 0)
     ax.set_xlabel(f"{xl} (GeV)")
-    ax.set_title(name, fontsize=12)
+    ax.set_ylabel(r"$\log_{10} g_X$")
+    ems = []
     print(f"== {name}")
     for M, lg in relic(mu, gu, OM):
         j = np.searchsorted(mu, M)
         s = 10**np.interp(lg, gu, np.log10(SI[:, j]))
-        em = EPS * np.sqrt(lz(M) / s)
+        em = EPS / np.sqrt(10**np.interp(lg, gu, np.log10(RR[:, j])))
+        ems.append(em)
         t1a, t1b = T1(MZ, emin * 1.0001), (T1(MZ, em) if em > emin else np.nan)
         print(f"M={M:7.1f} gX={10**lg:.4f} sigma={s:.2e} eps_max={em:.2e} "
               f"T1={t1a:.1f}..{t1b:.1f} dNeff={dneff(t1a):.4f}..{dneff(t1b) if t1b == t1b else np.nan:.4f}")
-axs[0].set_ylabel(r"$\log_{10} g_X$")
-fig.suptitle(rf"$M_{{Z'}}=500\,$GeV, $\epsilon=10^{{-6}}$: $\Omega h^2=0.12$ (black), "
-             r"$\sigma_{\mathrm{SI},p}$ in pb (red), LZ (green)", fontsize=12)
-fig.tight_layout()
-fig.savefig(f"{out}/m500.pdf")
+    lo, hi = np.log10(min(ems)), np.log10(max(ems))
+    ax.text(0.03, 0.04, rf"LZ on the relic line: $\epsilon < 10^{{{lo:.1f}}}$--$10^{{{hi:.1f}}}$",
+            transform=ax.transAxes, ha="left", va="bottom", fontsize=10,
+            bbox=dict(fc="w", ec="0.7"))
+    ax.set_title(rf"{name}: $M_{{Z'}}=500\,$GeV, $\epsilon=10^{{-6}}$", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(f"{out}/m500_{tag}.pdf")
