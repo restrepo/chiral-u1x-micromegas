@@ -20,16 +20,19 @@ from scipy.optimize import brentq
 data, thg, out = sys.argv[1:4]
 MZ, EPS, MH = 500.0, 1e-6, 70.0
 
-LZ_M = np.array([9., 11, 13, 16, 17, 19, 21, 23, 26, 29, 32, 36, 40, 43, 46, 65, 91, 129])
-LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.856e-48, 5.045e-48, 3.919e-48,
-                        3.264e-48, 2.910e-48, 2.581e-48, 2.427e-48, 2.293e-48, 2.212e-48,
-                        2.181e-48, 2.217e-48, 2.268e-48, 2.546e-48, 3.214e-48, 4.208e-48])
+# LZ 2024 SI limit (arXiv:2410.17036), 90% CL, per nucleon in pb: HEPData ins2841863,
+# table "SI cross section" (doi:10.17182/hepdata.155182.v2/t1), 9 GeV to 10 TeV.
+LZ_M = np.array([9., 11, 13, 16, 17, 19, 21, 23, 26, 29, 32, 36, 40, 43, 46, 65, 91, 129,
+                 182, 256, 361, 508, 1008, 2000, 5000, 10000])
+LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.857e-48, 5.045e-48, 3.919e-48,
+                        3.265e-48, 2.911e-48, 2.581e-48, 2.428e-48, 2.293e-48, 2.212e-48,
+                        2.182e-48, 2.218e-48, 2.268e-48, 2.546e-48, 3.215e-48, 4.209e-48,
+                        5.534e-48, 8.154e-48, 1.097e-47, 1.546e-47, 3.056e-47, 5.733e-47,
+                        1.445e-46, 2.930e-46])
 
 
 def lz(M):
-    M = np.asarray(M, float)
-    v = np.exp(np.interp(M, LZ_M, np.log(LZ_S), left=np.nan))
-    return np.where(M > LZ_M[-1], LZ_S[-1] * M / LZ_M[-1], v)
+    return np.exp(np.interp(M, LZ_M, np.log(LZ_S), left=np.nan, right=np.nan))
 
 
 # thermal history, as in analyze.py
