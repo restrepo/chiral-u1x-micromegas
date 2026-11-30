@@ -2,7 +2,7 @@
 
 Usage: python vl_compare.py OUT_DIR
 Reads vl/scan_vl_M{10,30}.txt.gz (scan.c of U1XVL), vl/id_QV4_M{10,30}.txt (idvl.c) and
-results/band.txt, and writes vl_relic.pdf and vl_id.pdf.
+results/band.txt, and writes vl_relic.pdf, vl_id.pdf and vl_omega.pdf.
 """
 import gzip
 import sys
@@ -83,9 +83,13 @@ for ax, M in zip(axs, (10, 30)):
     pole, rest = d[d[:, 0] == M / 2], d[d[:, 0] > M / 2]
     ax.plot(rest[:, 0], rest[:, 4], "o-", color="C1", ms=4, label="Planck CMB")
     ax.plot(rest[:, 0], rest[:, 5], "s-", color="C2", ms=4, label="Fermi-LAT dwarfs")
-    ax.plot(pole[:, 0], pole[:, 4], "o", color="C1", ms=8, mfc="none")
-    ax.plot(pole[:, 0], pole[:, 5], "s", color="C2", ms=8, mfc="none")
-    ax.text(M / 2 * 1.08, pole[0, 4] * 0.6, r"$2M_\chi=M_{Z'}$", fontsize=10)
+    ax.plot(pole[:, 0], pole[:, 4], "o", color="C1", ms=9, mfc="none", mew=1.8)
+    ax.plot(pole[:, 0], pole[:, 5], "s", color="C2", ms=9, mfc="none", mew=1.8)
+    ax.axvspan(0.45 * M, 0.74 * M, color="C3", alpha=0.10)
+    ax.axvline(M / 2, color="C3", lw=1, ls="--")
+    ax.annotate(rf"pole $2M_\chi=M_{{Z'}}$: excluded" + "\n" + rf"(Planck $\times{pole[0, 4]:.0f}$, dwarfs $\times{pole[0, 5]:.0f}$)",
+                xy=(M / 2, pole[0, 4]), xytext=(0.53 * M, 3e2), fontsize=9, color="C3", va="center")
+    ax.text(0.6 * M, 1e-9, "overabundant\n" + r"for $g_X\leq 1$", fontsize=9, color="C3", ha="center")
     ax.text(0.76 * M, 3e-2, "dwarfs: below\nsensitivity", fontsize=8, color="C2")
     ax.axhline(1, color="k", lw=1)
     ax.axvspan(0.74 * M, M, color="C0", alpha=0.10)
@@ -99,3 +103,30 @@ axs[0].set_ylabel("signal / 95% CL limit")
 axs[0].legend(frameon=False, fontsize=10, loc="center right")
 fig.tight_layout()
 fig.savefig(f"{out}/vl_id.pdf")
+
+# smallest Omega h^2 reachable with g_X <= 1, from the main and the pole scans
+fig, axs = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
+for ax, M in zip(axs, (10, 30)):
+    d = np.vstack([np.array([list(map(float, l.split())) for l in gzip.open(f, "rt") if l[0].isdigit()])
+                   for f in (f"vl/scan_vl_M{M}.txt.gz", f"vl/pole_vl_M{M}.txt.gz")])
+    ms = np.unique(d[:, 0])
+    om = np.array([np.nanmin(d[d[:, 0] == m, 2]) if np.isfinite(d[d[:, 0] == m, 2]).any() else np.nan for m in ms])
+    ok = np.isfinite(om)
+    ax.plot(ms[ok], om[ok], "k", lw=1.6)
+    ax.axhline(0.12, color="C2", lw=1.2)
+    ax.text(70, 0.17, r"$\Omega h^2=0.12$", color="C2", fontsize=10, ha="center")
+    ax.axvspan(2, 0.74 * M, color="C3", alpha=0.10)
+    ax.axvspan(0.74 * M, M, color="C0", alpha=0.10)
+    ax.axvline(M / 2, color="C3", lw=1, ls="--")
+    ax.text(np.sqrt(2 * 0.74 * M), 3e5, "overabundant", color="C3", fontsize=10, ha="center")
+    ax.text(0.86 * M, 3e5, "forbidden", color="C0", fontsize=10, rotation=90, va="center", ha="center")
+    ax.annotate("pole: $\\Omega h^2=0.12$ only for\n" + r"$|2M_\chi/M_{Z'}-1|<10^{-7}$," + "\nexcluded by Planck",
+                xy=(M / 2, 0.12), xytext=(0.06 * M + 2.2, 2e-4), fontsize=9, color="C3",
+                arrowprops=dict(arrowstyle="->", color="C3", lw=0.8))
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(2, 100); ax.set_ylim(1e-8, 1e7)
+    ax.set_xlabel(r"$M_\chi$ (GeV)")
+    ax.set_title(rf"$M_{{Z'}}={M}\,$GeV")
+axs[0].set_ylabel(r"smallest $\Omega_\chi h^2$ with $g_X\leq 1$")
+fig.tight_layout()
+fig.savefig(f"{out}/vl_omega.pdf")

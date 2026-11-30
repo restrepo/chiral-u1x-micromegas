@@ -171,6 +171,9 @@ np.savetxt(f"{out_dir}/plane.txt", np.array(rows), fmt="%.4g",
 
 # ---------------- dark scalar: m_s and sin(theta) = 0.01
 sc = a[a[:, 6] > 0]
+if len(sys.argv) > 4:   # dense M_A scan around the s resonances (scans3)
+    sc = np.vstack([sc] + [np.array([list(map(float, l.split())) for l in open(f) if len(l.split()) == 20])
+                           for f in sorted(glob.glob(f"{sys.argv[4]}/out*.txt"))])
 rows = []
 fig, ax = plt.subplots(2, 2, figsize=(11, 7.5), sharex=True)
 for k, MZ in enumerate(np.unique(sc[:, 3])):
@@ -185,10 +188,14 @@ for k, MZ in enumerate(np.unique(sc[:, 3])):
             RZ, RH = lz_ratios(r)
             # sigma_H scales as (sin theta cos theta)^2; small-angle bound at eps = eps_min
             sth = 0.01 * np.sqrt(max(1 - RZ * (em / 1e-6)**2, 0) / RH) if np.isfinite(RH) else np.nan
-            line.append((MZ, ms, MA, r[2], r[8] / r[7], sth))
+            # g_X at which the two-component LZ ratio at eps = 1e-6, sin theta = 0.01 reaches 1,
+            # with the abundance fractions of the relic point (both parts scale as g_X^2)
+            line.append((MZ, ms, MA, r[2], r[8] / r[7], sth, r[2] / np.sqrt(RZ + RH)))
         line = np.array(line)
         rows += list(line)
         ax[0, k].plot(line[:, 2], np.log10(line[:, 3]), color=f"C{j}", label=rf"$m_s={ms:g}\,$GeV")
+        ok = line[:, 2] >= LZ_M[0]
+        ax[0, k].plot(line[ok, 2], np.log10(line[ok, 6]), color=f"C{j}", ls="--", lw=1)
         ax[1, k].plot(line[:, 2], line[:, 5], color=f"C{j}")
     ax[0, k].set_title(rf"$M_{{Z'}}={MZ:g}\,$GeV, $M_B=1.5\,M_A$, $\sin\theta=0.01$")
     ax[1, k].set_yscale("log")
@@ -196,9 +203,12 @@ for k, MZ in enumerate(np.unique(sc[:, 3])):
     ax[1, k].set_xlabel(r"$M_A$ (GeV)")
 ax[0, 0].set_ylabel(r"$\log_{10} g_X$ (relic)")
 ax[1, 0].set_ylabel(r"LZ bound on $|\sin\theta|$")
+ax[0, 0].plot([], [], "k--", lw=1, label=r"LZ, $\epsilon=10^{-6}$")
 ax[0, 0].legend(frameon=False, fontsize=9)
+for a_ in ax[0]:
+    a_.set_ylim(-3.2, -0.8)
 fig.tight_layout()
 fig.savefig(f"{out_dir}/scalar.pdf")
 np.savetxt(f"{out_dir}/scalar.txt", np.array(rows), fmt="%.4g",
-           header="MZp ms MA gX_relic fA sin_theta_max(eps=eps_min)")
+           header="MZp ms MA gX_relic fA sin_theta_max(eps=eps_min) gX_LZ(eps=1e-6)")
 print("done")
