@@ -1,0 +1,14 @@
+MA=   26 (eps gX)_FI=2.48e-13 fA=0.36 gX_FO=0.014 -> eps in [3.0e-11, 1.5e-10] gX in [1.7e-03, 8.4e-03] dNeff 9e-08..2e-06 xi_c=0.078
+MA=   28 (eps gX)_FI=2.65e-13 fA=0.40 gX_FO=0.016 -> eps in [2.8e-11, 1.7e-10] gX in [1.6e-03, 9.4e-03] dNeff 8e-08..3e-06 xi_c=0.083
+MA=   30 (eps gX)_FI=3.19e-13 fA=0.59 gX_FO=0.017 -> eps in [3.1e-11, 2.0e-10] gX in [1.6e-03, 1.0e-02] dNeff 1e-07..4e-06 xi_c=0.089
+MA=   35 (eps gX)_FI=4.05e-13 fA=0.94 gX_FO=0.020 -> eps in [3.3e-11, 2.7e-10] gX in [1.5e-03, 1.2e-02] dNeff 1e-07..7e-06 xi_c=0.104
+MA=   40 (eps gX)_FI=4.38e-13 fA=0.94 gX_FO=0.022 -> eps in [3.3e-11, 3.3e-10] gX in [1.3e-03, 1.3e-02] dNeff 1e-07..1e-05 xi_c=0.116
+MA=   45 (eps gX)_FI=6.71e-13 fA=0.88 gX_FO=0.023 -> eps in [4.8e-11, 4.0e-10] gX in [1.7e-03, 1.4e-02] dNeff 2e-07..2e-05 xi_c=0.127
+MA=   50 (eps gX)_FI=1.45e-12 fA=0.48 gX_FO=0.025 -> eps in [9.9e-11, 4.5e-10] gX in [3.2e-03, 1.5e-02] dNeff 1e-06..2e-05 xi_c=0.135
+MA=   60 (eps gX)_FI=1.61e-12 fA=0.39 gX_FO=0.025 -> eps in [1.1e-10, 6.0e-10] gX in [2.7e-03, 1.5e-02] dNeff 1e-06..4e-05 xi_c=0.156
+MA=   80 (eps gX)_FI=1.71e-12 fA=0.37 gX_FO=0.023 -> eps in [1.3e-10, 9.7e-10] gX in [1.8e-03, 1.4e-02] dNeff 2e-06..1e-04 xi_c=0.198
+MA=  100 (eps gX)_FI=1.75e-12 fA=0.36 gX_FO=0.021 -> eps in [1.4e-10, 1.4e-09] gX in [1.2e-03, 1.3e-02] dNeff 2e-06..2e-04 xi_c=0.239
+MA=  150 (eps gX)_FI=1.83e-12 fA=0.36 gX_FO=0.018 -> eps in [1.7e-10, 2.8e-09] gX in [6.5e-04, 1.1e-02] dNeff 3e-06..8e-04 xi_c=0.338
+MA=  200 (eps gX)_FI=1.91e-12 fA=0.37 gX_FO=0.016 -> eps in [2.0e-10, 4.7e-09] gX in [4.1e-04, 9.4e-03] dNeff 4e-06..2e-03 xi_c=0.434
+MA=  300 (eps gX)_FI=2.07e-12 fA=0.38 gX_FO=0.013 -> eps in [2.7e-10, 9.4e-09] gX in [2.2e-04, 7.8e-03] dNeff 7e-06..9e-03 xi_c=0.617
+MA=  400 (eps gX)_FI=2.25e-12 fA=0.40 gX_FO=0.013 -> eps in [2.9e-10, 1.6e-08] gX in [1.4e-04, 7.8e-03] dNeff 8e-06..2e-02 xi_c=0.794
