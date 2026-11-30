@@ -31,6 +31,23 @@ def relic_line(f):
     return np.array(line)
 
 
+# LZ limit and isospin factor of analyze.py (the Z' couples to protons only)
+src = open("analyze.py").read()
+exec(src[src.index("# LZ 2024 SI limit"):src.index("def lz(M):")])
+exec(src[src.index("def lz(M):"):].split("\n\n\n")[0])
+EPS_PANEL = {10: 1e-6, 30: 5e-6}      # as in Fig. 2 (relic.pdf)
+
+
+def lz_line(f, eps):
+    """log10 g_X at which (Z/A)^2 sigma_SI,p of chi, scaled to eps, equals the LZ limit."""
+    d = np.array([list(map(float, l.split())) for l in gzip.open(f, "rt")
+                  if l[0].isdigit() and "nan" not in l])
+    m = np.unique(d[:, 0])
+    c = np.array([np.median(d[d[:, 0] == x, 5] / d[d[:, 0] == x, 1]**2) for x in m]) * (eps / 1e-6)**2
+    ok = m >= LZ_M[0]
+    return m[ok], 0.5 * np.log10(lz(m[ok]) / (ISO * c[ok]))
+
+
 band = np.loadtxt("results/band.txt")
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 for k, M in enumerate((10, 30)):
@@ -41,6 +58,10 @@ for k, M in enumerate((10, 30)):
     v = relic_line(f"vl/scan_vl_M{M}.txt.gz")
     v = v[v[:, 0] > 0.6 * M]
     ax[k].plot(v[:, 0], v[:, 1], "k", lw=1.8, label="vector-like, $Q_N=0$" if k == 0 else None)
+    ml, gl = lz_line(f"vl/scan_vl_M{M}.txt.gz", EPS_PANEL[M])
+    ax[k].plot(ml, gl, color="#1a9850", lw=1.8, label=r"LZ, $\chi$ as all dark matter" if k == 0 else None)
+    ax[k].text(0.97, 0.96, rf"LZ at $\epsilon={EPS_PANEL[M]/1e-6:g}\times10^{{-6}}$", transform=ax[k].transAxes,
+               ha="right", va="top", fontsize=10, color="#1a9850")
     ax[k].axvspan(2, 0.74 * M, color="C3", alpha=0.10)
     ax[k].axvspan(0.74 * M, M, color="C0", alpha=0.10)
     ax[k].axvline(M / 2, color="C3", lw=1, ls="--")
