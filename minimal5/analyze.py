@@ -11,7 +11,8 @@ band.txt, relic.pdf and band.pdf.
   to eps^2 and (Z/A)^2 for xenon because the A' couples to protons only.
 * Thermalization edge: the smallest eps for which Gamma_ID > H at some T
   (factors of Fig. 1 of arXiv:2506.04718, as in the companion notes).
-* Delta N_eff = (10.75/g*s(T1))^(4/3) for one massless fermion.
+* Delta N_eff = (10.75/g*s(T1))^(4/3) (g*s,DS(T1)/(7/4))^(4/3): one massless fermion, heated by the
+  dark states still relativistic at T1 (cosmology/dsheat.py).
 """
 import glob
 import os
@@ -22,6 +23,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
+from dsheat import heating, xi_T
 
 scan_dir, thg, out_dir = sys.argv[1:4]
 
@@ -94,14 +97,14 @@ def eps_min(M):
 dneff = lambda T: (10.75 / hs(T))**(4 / 3)
 
 
-def xi_fo(M, T1v, xf=20.0):
-    """xi = T_DS/T at the freeze-out of a component of mass M (1 if before T1)."""
+def xi_fo(M, T1v, MA, MB, MZ, xf=20.0):
+    """xi = T_DS/T at the freeze-out of a component of mass M (1 if before T1), heated dark bath."""
     x = 1.0
     for _ in range(30):
         Tf = M / (xf * x)
         if Tf >= T1v:
             return 1.0
-        x = (hs(Tf) / hs(T1v))**(1 / 3)
+        x = xi_T(Tf, T1v, hs, MA, MB, MZ)
     return x
 
 EPS_PANEL = {10: 1e-6, 30: 5e-6}
@@ -137,8 +140,8 @@ for k, M in enumerate((10, 30)):
             emax = 1e-6 / np.sqrt(Rlz) if np.isfinite(Rlz) else np.nan
             T1lo = T1(M, emin * 1.0001)
             T1hi = T1(M, emax) if np.isfinite(emax) and emax > emin else np.nan
-            line.append((ma, mb, 10**lg, oa / om, emin, emax, T1lo, T1hi, dneff(T1lo),
-                         dneff(T1hi) if np.isfinite(T1hi) else np.nan))
+            line.append((ma, mb, 10**lg, oa / om, emin, emax, T1lo, T1hi, dneff(T1lo) * heating(T1lo, ma, mb, M),
+                         dneff(T1hi) * heating(T1hi, ma, mb, M) if np.isfinite(T1hi) else np.nan))
         line = np.array(line)
         # xi < 1 correction at the scan value eps = 1e-6: Omega_i -> xi(T_f,i) Omega_i
         t1 = T1(M, 1e-6)
@@ -146,7 +149,7 @@ for k, M in enumerate((10, 30)):
         for ma in np.unique(a[:, 0]):
             b = a[a[:, 0] == ma]
             b = b[np.argsort(b[:, 2])]
-            om = xi_fo(ma, t1) * b[:, 6] + xi_fo(b[0, 1], t1) * b[:, 7]
+            om = xi_fo(ma, t1, ma, b[0, 1], M) * b[:, 6] + xi_fo(b[0, 1], t1, ma, b[0, 1], M) * b[:, 7]
             lo = np.log(om) - np.log(0.12)
             s = np.where(np.diff(np.sign(lo)) != 0)[0]
             if len(s):

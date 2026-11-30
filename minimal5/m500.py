@@ -16,6 +16,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
+from dsheat import heating
 
 data, thg, out = sys.argv[1:4]
 MZ, EPS, MH = 500.0, 1e-6, 70.0
@@ -141,7 +144,9 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
         ems.append(em)
         t1a, t1b = T1(MZ, emin * 1.0001), (T1(MZ, em) if em > emin else np.nan)
         print(f"M={M:7.1f} gX={10**lg:.4f} sigma={s:.2e} eps_max={em:.2e} "
-              f"T1={t1a:.1f}..{t1b:.1f} dNeff={dneff(t1a):.4f}..{dneff(t1b) if t1b == t1b else np.nan:.4f}")
+              f"T1={t1a:.1f}..{t1b:.1f} dNeff={dneff(t1a):.4f}..{dneff(t1b) if t1b == t1b else np.nan:.4f}"
+              + (f" heated={dneff(t1a) * heating(t1a, M, 1.5 * M, MZ):.4f}..{dneff(t1b) * heating(t1b, M, 1.5 * M, MZ) if t1b == t1b else np.nan:.4f}"
+                 if tag == "chiral" else ""))
     lo, hi = np.log10(min(ems)), np.log10(max(ems))
     ax.text(0.03, 0.04, rf"LZ on the relic line: $\epsilon < 10^{{{lo:.1f}}}$--$10^{{{hi:.1f}}}$",
             transform=ax.transAxes, ha="left", va="bottom", fontsize=10,

@@ -26,6 +26,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
+from dsheat import heating, xi_T
 
 scan_dir, thg, out_dir = sys.argv[1:4]
 
@@ -141,7 +143,8 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     else:
         T1map = np.array([[T_dec(M, e, g) for M, g in zip(MZgrid, gl)] for e in EPS])
         np.savez(cache, gl=gl, T=T1map)
-    DNmap = dneff(T1map)
+    MB = p[0, 1]
+    DNmap = dneff(T1map) * heating(T1map, MA, MB, MZgrid[None, :])
     a_ = ax[k]
     lev = [0.06, 0.065, 0.07, 0.075, 0.08, 0.09, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5]
     cs = a_.contourf(MZgrid, EPS, DNmap, levels=lev, cmap="viridis",

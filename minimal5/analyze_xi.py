@@ -24,8 +24,8 @@ exec(open(__file__.replace("analyze_xi.py", "analyze2.py")).read().split("a = np
 XF = 20.0
 
 
-def xi_fo(M, T1v):
-    """xi at the freeze-out of a component of mass M; 1 if freeze-out precedes T1."""
+def xi_fo(M, T1v, MA, MB, MZ):
+    """xi at the freeze-out of a component of mass M; 1 if freeze-out precedes T1 (heated dark bath)."""
     if not np.isfinite(T1v):
         return np.nan
     x = 1.0
@@ -33,7 +33,7 @@ def xi_fo(M, T1v):
         Tf = M / (XF * x)
         if Tf >= T1v:
             return 1.0
-        x = (hs(Tf) / hs(T1v))**(1 / 3)
+        x = xi_T(Tf, T1v, hs, MA, MB, MZ)
     return x
 
 
@@ -64,7 +64,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
             if e <= em:
                 continue
             t1 = T1(MZ, e)
-            xa, xb = xi_fo(b[0, 0], t1), xi_fo(b[0, 1], t1)
+            xa, xb = xi_fo(b[0, 0], t1, b[0, 0], b[0, 1], MZ), xi_fo(b[0, 1], t1, b[0, 0], b[0, 1], MZ)
             om = xa * b[:, 8] + xb * b[:, 9]
             lo = np.log(om) - np.log(0.12)
             s = np.where(np.diff(np.sign(lo)) != 0)[0]

@@ -9,8 +9,9 @@ Lines of the model (eps_DP = c_W sin(eps)):
     R(s) from the pion form factor below 1 GeV; BRs to Psi_A, Psi_B from fi50.txt at M_A = M_A'/4;
   - thermal scenario excluded by Delta N_eff > 0.107 (CMB + BAO + BBN, 95% CL; light gray) and by the most
     conservative bound, Delta N_eff > 0.21 (sensitivity of P-ACT-LB, CMB alone; dark gray): Delta N_eff = (10.75/g*s(T_1))^(4/3) with T_1 from
-    inverse decays alone (cosmology/decoupling.py, scattering=False); scattering and the heating of nu_D by
-    Psi annihilations would raise it, so the shaded region is conservative.
+    inverse decays alone (cosmology/decoupling.py, scattering=False), times the heating of nu_D by Psi_A, Psi_B
+    and A' still relativistic at T_1, (g*s,DS(T_1)/(7/4))^(4/3) (cosmology/dsheat.py); off-shell scattering would
+    lower T_1 and raise it further.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
 Writes subgev_line.txt and subgev.pdf.
@@ -82,9 +83,11 @@ for M in (0.01, 0.1, 1.0, 10.0):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cosmology"))
 from decoupling import T_dec
+from dsheat import heating
 MG, EG = np.logspace(-3, 1, 90), np.logspace(-10, -1, 120)     # eps_DP grid
 T1 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG])
 DN = (10.75 / hs(np.where(np.isfinite(T1), T1, 1e3)))**(4 / 3)
+DN *= heating(np.where(np.isfinite(T1), T1, 1e3), MG[None, :] / 4, 1.5 * MG[None, :] / 4, MG[None, :])
 DN[~np.isfinite(T1)] = 0
 EMIN = np.array([EG[np.isfinite(T1[:, j])].min() for j in range(len(MG))])
 for M in (0.1, 0.5, 0.7, 1.0, 1.2, 3.0, 5.0, 7.0):
