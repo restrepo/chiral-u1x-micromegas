@@ -7,7 +7,7 @@ band.txt, relic.pdf and band.pdf.
 
 * Relic line: Omega_A h^2 + Omega_B h^2 = 0.12, log-interpolated in g_X at each M_A
   (annihilation into the SM is suppressed by eps^2, so the line does not depend on eps).
-* LZ edge: (Z/A)^2 sum_i (Omega_i/Omega) sigma_i / sigma_LZ(M_i) = 1, with sigma_i proportional
+* Direct-detection edge (LZ, and XENONnT/PandaX-4T below 9 GeV): (Z/A)^2 sum_i (Omega_i/Omega) sigma_i / sigma_LZ(M_i) = 1, with sigma_i proportional
   to eps^2 and (Z/A)^2 for xenon because the Z' couples to protons only.
 * Thermalization edge: the smallest eps for which Gamma_ID > H at some T
   (factors of Fig. 1 of arXiv:2506.04718, as in the companion notes).
@@ -41,9 +41,26 @@ LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.857e-48, 5.045e-48, 3
 ISO = (54 / 131.29)**2
 
 
+# Below 9 GeV: XENONnT 2024 (arXiv:2409.17868, data release limits/XENONnT_2024_SI.csv, 3-12 GeV)
+# and PandaX-4T 259 days (arXiv:2507.11930, curve of NRLimits_251222.pdf in the arXiv source,
+# normalized to 1.1e-43 cm^2 at 3 GeV), in cm^2; see lowmass_dd.py.
+XE_M = np.arange(3, 13.)
+XE_S = np.array([8.674e-42, 1.294e-43, 1.328e-44, 2.532e-45, 7.523e-46, 3.289e-46,
+                 2.015e-46, 1.455e-46, 1.213e-46, 9.788e-47])
+PX_M = np.array([2.0, 2.161, 2.321, 2.482, 2.642, 2.803, 2.963, 3.124, 3.284, 3.472, 3.712,
+                 3.953, 4.274, 4.729, 6.442, 7.191, 8.074, 10.0])
+PX_Y = np.array([112.35, 141.9, 168.07, 191.12, 211.28, 228.79, 243.9, 256.85, 267.88, 278.65,
+                 289.75, 298.52, 307.91, 318.57, 354.31, 366.87, 379.41, 403.09])
+PX_S = 10**(-42.959 - (PX_Y - 246.9) / 71.85)  # 71.85 points per decade
+
+
 def lz(M):
+    """Strongest SI limit per nucleon in pb: LZ 2024 from 9 GeV, XENONnT 2024 and PandaX-4T below."""
     M = np.asarray(M, float)
-    return np.exp(np.interp(M, LZ_M, np.log(LZ_S), left=np.nan, right=np.nan))
+    c = np.array([np.exp(np.interp(M, LZ_M, np.log(LZ_S), left=np.nan, right=np.nan))]
+                 + [1e36 * np.exp(np.interp(M, m, np.log(s), left=np.nan, right=np.nan))
+                    for m, s in ((XE_M, XE_S), (PX_M, PX_S))])
+    return np.where(np.all(np.isnan(c), axis=0), np.nan, np.nanmin(np.where(np.isnan(c), np.inf, c), axis=0))
 
 
 # thermal history
@@ -153,7 +170,7 @@ for k, M in enumerate((10, 30)):
     sig = np.log10(cA[None, :]) + 2 * lgg[:, None]
     cs = axR[k].contour(mas, lgg, sig, levels=np.arange(-15, -7), colors="#b2182b", linestyles="--", linewidths=0.9)
     axR[k].clabel(cs, fmt=lambda v: rf"$10^{{{v:.0f}}}$", fontsize=8)
-    ok = mas >= LZ_M[0]
+    ok = mas >= PX_M[0]
     axR[k].plot(mas[ok], 0.5 * np.log10(lz(mas[ok]) / (ISO * cA[ok])), color="#1a9850", lw=1.8)
     axR[k].text(0.97, 0.04, rf"$\epsilon={eps_p/1e-6:g}\times10^{{-6}}$", transform=axR[k].transAxes, ha="right", fontsize=10)
     axB[k].axhline(emin, color="k", ls="--", lw=1)
@@ -167,7 +184,7 @@ axR[0].set_ylabel(r"$\log_{10}(g_X)$")
 axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
 axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_A)$ (pb)")
-axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, $\Psi_A$ as all dark matter")
+axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, XENONnT, PandaX-4T: $\Psi_A$ as all dark matter")
 for ax in axR:
     ax.set_ylim(-4, -0.5)
 figR.legend(*axR[0].get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02))

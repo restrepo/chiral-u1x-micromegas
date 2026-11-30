@@ -44,7 +44,7 @@ def lz_line(f, eps):
                   if l[0].isdigit() and "nan" not in l])
     m = np.unique(d[:, 0])
     c = np.array([np.median(d[d[:, 0] == x, 5] / d[d[:, 0] == x, 1]**2) for x in m]) * (eps / 1e-6)**2
-    ok = m >= LZ_M[0]
+    ok = m >= PX_M[0]
     return m[ok], 0.5 * np.log10(lz(m[ok]) / (ISO * c[ok]))
 
 
@@ -59,8 +59,8 @@ for k, M in enumerate((10, 30)):
     v = v[v[:, 0] > 0.6 * M]
     ax[k].plot(v[:, 0], v[:, 1], "k", lw=1.8, label="vector-like, $Q_N=0$" if k == 0 else None)
     ml, gl = lz_line(f"vl/scan_vl_M{M}.txt.gz", EPS_PANEL[M])
-    ax[k].plot(ml, gl, color="#1a9850", lw=1.8, label=r"LZ, $\chi$ as all dark matter" if k == 0 else None)
-    ax[k].text(0.97, 0.96, rf"LZ at $\epsilon={EPS_PANEL[M]/1e-6:g}\times10^{{-6}}$", transform=ax[k].transAxes,
+    ax[k].plot(ml, gl, color="#1a9850", lw=1.8, label=r"direct detection, $\chi$ as all dark matter" if k == 0 else None)
+    ax[k].text(0.97, 0.96, rf"LZ, XENONnT, PandaX-4T at $\epsilon={EPS_PANEL[M]/1e-6:g}\times10^{{-6}}$", transform=ax[k].transAxes,
                ha="right", va="top", fontsize=10, color="#1a9850")
     ax[k].axvspan(2, 0.74 * M, color="C3", alpha=0.10)
     ax[k].axvspan(0.74 * M, M, color="C0", alpha=0.10)
