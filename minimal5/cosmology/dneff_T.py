@@ -30,7 +30,7 @@ ax.text(0.012, 0.18, "ACT DR6", color="C0", fontsize=9)
 ax.text(0.012, 0.095, "CMB+BAO+BBN", color="C3", fontsize=9)
 for M, e, mk in ((5, 1e-3, "v"), (10, 1e-3, "s"), (10, 1e-6, "D"), (30, 1e-3, "o")):
     t1, td = T_dec(M, e, 0.01, False), T_dec(M, e, 0.01)
-    lab = rf"$M_{{Z'}}={M}$, $\epsilon=10^{{{int(np.log10(e))}}}$"
+    lab = rf"$M_{{A'}}={M}$, $\epsilon=10^{{{int(np.log10(e))}}}$"
     ax.plot(t1, dn(t1), mk, color="C1", ms=7, label=lab)
     ax.plot(td, dn(td), mk, mfc="none", color="C1", ms=7)
 ax.set_xscale("log"); ax.set_yscale("log")

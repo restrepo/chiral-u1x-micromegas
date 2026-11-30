@@ -8,7 +8,7 @@ band.txt, relic.pdf and band.pdf.
 * Relic line: Omega_A h^2 + Omega_B h^2 = 0.12, log-interpolated in g_X at each M_A
   (annihilation into the SM is suppressed by eps^2, so the line does not depend on eps).
 * Direct-detection edge (LZ, and XENONnT/PandaX-4T below 9 GeV): (Z/A)^2 sum_i (Omega_i/Omega) sigma_i / sigma_LZ(M_i) = 1, with sigma_i proportional
-  to eps^2 and (Z/A)^2 for xenon because the Z' couples to protons only.
+  to eps^2 and (Z/A)^2 for xenon because the A' couples to protons only.
 * Thermalization edge: the smallest eps for which Gamma_ID > H at some T
   (factors of Fig. 1 of arXiv:2506.04718, as in the companion notes).
 * Delta N_eff = (10.75/g*s(T1))^(4/3) for one massless fermion.
@@ -36,7 +36,7 @@ LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.857e-48, 5.045e-48, 3
                         1.445e-46, 2.930e-46])
 
 
-# Z' exchange couples to protons only: the xenon rate is (Z/A)^2 of the
+# A' exchange couples to protons only: the xenon rate is (Z/A)^2 of the
 # isospin-symmetric one that the LZ limit assumes.
 ISO = (54 / 131.29)**2
 
@@ -175,8 +175,8 @@ for k, M in enumerate((10, 30)):
     axR[k].text(0.97, 0.04, rf"$\epsilon={eps_p/1e-6:g}\times10^{{-6}}$", transform=axR[k].transAxes, ha="right", fontsize=10)
     axB[k].axhline(emin, color="k", ls="--", lw=1)
     axB[k].text(10.5, emin * 1.3, r"$\epsilon_{\min}$ (thermalization)", fontsize=10)
-    axR[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
-    axB[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
+    axR[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
+    axB[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
     for ax in (axR[k], axB[k]):
         ax.set_xlabel(r"$M_A$ (GeV)")
     axB[k].set_xscale("log"); axB[k].set_yscale("log")

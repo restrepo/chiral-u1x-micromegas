@@ -1,4 +1,4 @@
-"""Second scan of the minimal chiral U(1)_X model: the (M_Z', eps) plane and the
+"""Second scan of the minimal chiral U(1)_X model: the (M_A', eps) plane and the
 dark-scalar parameters (m_s, sin theta), from the scan5b outputs.
 
 Usage: python analyze2.py SCAN2_DIR DHS.thg OUT_DIR
@@ -6,10 +6,10 @@ Reads out*.txt (columns of scan5b.c) and writes plane.pdf, plane.txt,
 scalar.pdf and scalar.txt.
 
 * Relic line: largest g_X with Omega_A h^2 + Omega_B h^2 = 0.12 (as in analyze.py).
-* SI cross sections from the proton amplitudes: the Z' part f - h scales with eps,
+* SI cross sections from the proton amplitudes: the A' part f - h scales with eps,
   the Higgs-portal part h with sin(theta); the cross term cancels between particle
-  and antiparticle, so sigma = sigma_Z'(eps) + sigma_H(theta).  The Z' part couples to
-  protons only and is compared with LZ as (Z/A)^2 sigma_Z' (Appendix I of the draft).
+  and antiparticle, so sigma = sigma_A'(eps) + sigma_H(theta).  The A' part couples to
+  protons only and is compared with LZ as (Z/A)^2 sigma_A' (Appendix I of the draft).
 * Plane: eps_min (thermalization), eps_max (LZ, theta = 0), and Delta N_eff at the
   decoupling temperature T_dec of cosmology/decoupling.py (inverse decay plus off-shell
   scattering, with g_X on the relic line), and the line T_dec = M_A/20 below which
@@ -74,7 +74,7 @@ dneff = lambda T: (10.75 / hs(T))**(4 / 3)
 mN = 0.939
 
 
-# The Z' part couples to protons only (Z + Z' exchange at q^2 = 0 is the e.m. current),
+# The A' part couples to protons only (Z + A' exchange at q^2 = 0 is the e.m. current),
 # so the xenon rate is (Z/A)^2 of the isospin-symmetric one that the LZ limit assumes;
 # the Higgs-portal part couples equally to protons and neutrons.
 ISO = (54 / 131.29)**2
@@ -101,7 +101,7 @@ def relic_point(b):
 
 
 def lz_ratios(row):
-    """R_Z (Z' part at the scan eps) and R_H (Higgs part at the scan sin theta)."""
+    """R_Z (A' part at the scan eps) and R_H (Higgs part at the scan sin theta)."""
     MA, MB, om, oa, ob = row[0], row[1], row[7], row[8], row[9]
     f, h = row[12:16], row[16:20]
     z = f - h
@@ -114,7 +114,7 @@ a = np.vstack([np.array([list(map(float, l.split())) for l in open(f) if len(l.s
                for f in sorted(glob.glob(f"{scan_dir}/**/out*.txt", recursive=True))])
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 
-# ---------------- (M_Z', eps) plane, sin(theta) = 0
+# ---------------- (M_A', eps) plane, sin(theta) = 0
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
 from decoupling import T_dec
 pl = a[a[:, 6] == 0]
@@ -164,7 +164,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-2)
     a_.set_title(rf"$M_A={MA:g}\,$GeV, $M_B=1.5\,M_A$")
-    a_.set_xlabel(r"$M_{Z'}$ (GeV)")
+    a_.set_xlabel(r"$M_{A'}$ (GeV)")
     a_.text(1.2, 2e-9, "not thermalized", fontsize=10)
     a_.text(1.2, 2e-3, "LZ", fontsize=11, color="C3")
 ax[0].set_ylabel(r"$\epsilon$")
@@ -201,7 +201,7 @@ for k, MZ in enumerate(np.unique(sc[:, 3])):
         ok = line[:, 2] >= LZ_M[0]
         ax[0, k].plot(line[ok, 2], np.log10(line[ok, 6]), color=f"C{j}", ls="--", lw=1)
         ax[1, k].plot(line[:, 2], line[:, 5], color=f"C{j}")
-    ax[0, k].set_title(rf"$M_{{Z'}}={MZ:g}\,$GeV, $M_B=1.5\,M_A$, $\sin\theta=0.01$")
+    ax[0, k].set_title(rf"$M_{{A'}}={MZ:g}\,$GeV, $M_B=1.5\,M_A$, $\sin\theta=0.01$")
     ax[1, k].set_yscale("log")
     ax[1, k].set_xscale("log")
     ax[1, k].set_xlabel(r"$M_A$ (GeV)")

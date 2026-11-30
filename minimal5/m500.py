@@ -1,4 +1,4 @@
-"""Chiral and minimal vector-like models at M_Z' = 500 GeV, in the style of Fig. 2 of
+"""Chiral and minimal vector-like models at M_A' = 500 GeV, in the style of Fig. 2 of
 arXiv:2506.04718: relic line, sigma_SI contours at eps = 1e-6 and the LZ line in the
 (M_DM, g_X) plane.
 
@@ -85,7 +85,7 @@ def relic(mu, gu, om):
     return np.array(line)
 
 
-# Z' exchange couples to protons only: the xenon rate is (Z/A)^2 of sigma_SI,p (as in analyze.py)
+# A' exchange couples to protons only: the xenon rate is (Z/A)^2 of sigma_SI,p (as in analyze.py)
 ISO = (54 / 131.29)**2
 # chiral: MAd MBd gX MZp eps Omega OmegaA OmegaB sigA sigB wZp BRinv
 c = load(f"{data}/chiral_M500.txt.gz", 12)
@@ -120,8 +120,8 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
         ax.plot([], [], "k", lw=1.8, label="vector-like")
         ax.plot([], [], color="0.45", lw=1.5, ls=":", label=r"chiral, $M_B=1.5\,M_A$")
         ax.legend(frameon=False, fontsize=9, loc="lower right", bbox_to_anchor=(1, 0.1))
-    marks = [(MZ / 2, r"$M_{Z'}/2$"), (MZ, r"$M_{Z'}$")]
-    marks += [(MZ / 3, r"$M_B=M_{Z'}/2$")] if tag == "chiral" else [((MZ + MH) / 2, r"$Z's$")]
+    marks = [(MZ / 2, r"$M_{A'}/2$"), (MZ, r"$M_{A'}$")]
+    marks += [(MZ / 3, r"$M_B=M_{A'}/2$")] if tag == "chiral" else [((MZ + MH) / 2, r"$A's$")]
     for k, (x, lab) in enumerate(marks):
         ax.axvline(x, color="0.5", lw=0.8, ls=":")
         left = tag == "chiral" and k == 2 or tag == "vl" and k == 0
@@ -146,6 +146,6 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
     ax.text(0.03, 0.04, rf"LZ on the relic line: $\epsilon < 10^{{{lo:.1f}}}$--$10^{{{hi:.1f}}}$",
             transform=ax.transAxes, ha="left", va="bottom", fontsize=10,
             bbox=dict(fc="w", ec="0.7"))
-    ax.set_title(rf"{name}: $M_{{Z'}}=500\,$GeV, $\epsilon=10^{{-6}}$", fontsize=12)
+    ax.set_title(rf"{name}: $M_{{A'}}=500\,$GeV, $\epsilon=10^{{-6}}$", fontsize=12)
     fig.tight_layout()
     fig.savefig(f"{out}/m500_{tag}.pdf")

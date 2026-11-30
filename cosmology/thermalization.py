@@ -16,12 +16,12 @@ Two normalizations of the O(1) factors that the paper writes as "~":
                         s = 4 <p>^2, <p> = 3.15 T
   derived  the coefficients derived in the appendices of the dark_radiation
            draft: Gamma_ID from the full thermal average of Eq. (20),
-           Bose-Einstein for Z', valid for any T, and
+           Bose-Einstein for A', valid for any T, and
            Gamma_I = (4 pi/3) a_X a_Y eps^2 Q_X^2 sbar/|D(sbar)|^2 n_f,eq,
            sbar = 2 <p>^2.
 
 Gamma_0 = a_Y Q_Y^2 eps^2 M/6 (Eq. 21) with Q_Y = 1, H uses g_* = 106.75
-and the reduced Planck mass. The Z' width in |D(s)|^2 is that of its
+and the reduced Planck mass. The A' width in |D(s)|^2 is that of its
 decays into the massless dark Weyl fermions (charges 7 and 8); the height
 of the resonance spike depends on the temperature grid.
 
@@ -31,7 +31,7 @@ single RH Weyl fermion of charge 10. Gamma_ID and H do not involve dark
 charges and are unchanged. In Gamma_I, Q_X^2 is the sum of Q^2 over the
 massless dark Weyl fermions (Appendix B of the draft), 10^2 = 100 for nu_D
 (113 for the charges 7 and 8 of the old model, 64 in the paper), and the
-Z' width is that into nu_D alone. With --compare-old the Gamma_I of the old model
+A' width is that into nu_D alone. With --compare-old the Gamma_I of the old model
 (paper charges) is drawn in gray for comparison.
 
 Usage:  python3 thermalization.py [--normalization paper|derived] [--model old|minimal5]
@@ -54,11 +54,11 @@ GY = 0.357               # hypercharge coupling
 ALPHA_Y = GY**2 / (4 * np.pi)
 QY = 1.0
 QX = 8                   # reference dark charge in Gamma_I (paper)
-QX_MASSLESS = (7, 8)     # massless dark Weyl fermions, for the Z' width
+QX_MASSLESS = (7, 8)     # massless dark Weyl fermions, for the A' width
 P_MEAN = 7 * np.pi**4 / (180 * zeta(3))   # <p>/T for fermions, 3.15
 N_F = 3 * zeta(3) / (2 * np.pi**2)        # n_f,eq/T^3 with g_f = 2, 0.18
 
-PANELS = [  # (M_Z' [GeV], g_X, eps), in the order of Fig. 1
+PANELS = [  # (M_A' [GeV], g_X, eps), in the order of Fig. 1
     (30.0, 1e-2, 1e-3),
     (30.0, 1e-3, 1e-3),
     (5.0, 1e-3, 1e-3),
@@ -71,7 +71,7 @@ def hubble(T):
 
 
 def gamma0(M, eps):
-    """Rest-frame width Z' -> f fbar, Eq. (21)."""
+    """Rest-frame width A' -> f fbar, Eq. (21)."""
     return ALPHA_Y * QY**2 * eps**2 * M / 6
 
 
@@ -82,7 +82,7 @@ MODELS = {  # (Q_X^2 in Gamma_I, charges of the massless Weyl fermions)
 
 
 def width_zp(M, gX, massless=QX_MASSLESS):
-    """Z' width into the massless dark Weyl fermions."""
+    """A' width into the massless dark Weyl fermions."""
     return sum((gX * q)**2 for q in massless) * M / (24 * np.pi)
 
 
@@ -93,7 +93,7 @@ def gamma_id_paper(T, M, eps):
 
 
 def gamma_id_derived(T, M, eps):
-    """Eq. (20), second line, with Bose-Einstein f(k) and g_Z' = 3."""
+    """Eq. (20), second line, with Bose-Einstein f(k) and g_A' = 3."""
     out = []
     for t in np.atleast_1d(T):
         if M / t > 200:
@@ -154,7 +154,7 @@ def panel(ax, M, gX, eps, normalization, T, model="old", compare_old=False):
     ax.set_xlabel(r"$T$ (GeV)")
     ax.set_ylabel(r"(GeV)")
     g = f"{gX:g}" if gX >= 0.01 else rf"10^{{{int(round(np.log10(gX)))}}}"
-    ax.set_title(rf"$M_{{Z'}}={M:g}\,\mathrm{{GeV}},\ g_X={g},\ \epsilon=10^{{{int(round(np.log10(eps)))}}}$",
+    ax.set_title(rf"$M_{{A'}}={M:g}\,\mathrm{{GeV}},\ g_X={g},\ \epsilon=10^{{{int(round(np.log10(eps)))}}}$",
                  fontsize=10)
     ax.legend(fontsize=8, loc="best")
     return window(T, gid, H)

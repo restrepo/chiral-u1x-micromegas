@@ -1,13 +1,13 @@
-"""xi < 1 correction to the two-component relic density on the (M_Z', eps) plane.
+"""xi < 1 correction to the two-component relic density on the (M_A', eps) plane.
 
 Usage: python analyze_xi.py SCAN2_DIR DHS.thg OUT_DIR
 Uses the theta = 0 part of the scan5b outputs and the functions of analyze2.py.
 
-Below T1 the dark sector (nu_D, plus Z' and s already Boltzmann suppressed) keeps
+Below T1 the dark sector (nu_D, plus A' and s already Boltzmann suppressed) keeps
 its own entropy, so T_DS = xi T with xi(T) = (g*s(T)/g*s(T1))^(1/3) (Eq. (FO-xi) of the
 companion notes).  A component that freezes out at T_f < T1 has an abundance smaller
 by xi(T_f) (Eq. (FO-relic)), with T_f fixed by x'_f = M_i/T_DS,f = 20:
-T_f = M_i/(20 xi(T_f)), solved by iteration.  At each (M_Z', eps) the relic line is
+T_f = M_i/(20 xi(T_f)), solved by iteration.  At each (M_A', eps) the relic line is
 xi_A Omega_A(g_X) + xi_B Omega_B(g_X) = 0.12, so g_X depends on eps, and the LZ edge
 is recomputed with the corrected g_X and abundance fractions.
 Writes plane_xi.pdf and plane_xi.txt.
@@ -93,7 +93,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-3)
     a_.set_title(rf"$M_A={MA:g}\,$GeV, $M_B=1.5\,M_A$")
-    a_.set_xlabel(r"$M_{Z'}$ (GeV)")
+    a_.set_xlabel(r"$M_{A'}$ (GeV)")
 ax[0].set_ylabel(r"$\epsilon$")
 ax[0].legend(frameon=False, fontsize=9, loc="upper left")
 fig.colorbar(cs, ax=ax, label=r"shift of $g_X$ on the relic line (%)", pad=0.01)
