@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rebuild the 14 figures of the dark_radiation draft (figures/minimal5_*.pdf) from the scans stored
+# Rebuild the 15 figures of the dark_radiation draft (figures/minimal5_*.pdf) from the scans stored
 # in this repository.  No micrOMEGAs run is needed; only Python 3 with numpy, scipy and matplotlib,
 # and the micrOMEGAs table of g_*(T), Data/hgEff/DHS.thg.
 #
@@ -34,12 +34,14 @@ echo "dneff_T                  (cosmology/dneff_T.py)"; "$PY" cosmology/dneff_T.
 echo "fi50, fi500              (freezein/fi50h.py)"
 (cd freezein
  "$PY" fi50h.py fih.txt fo50.txt fi50.txt "$DHS" "$TMP/fi"
- "$PY" fi50h.py fih500.txt fo500.txt fi500.txt "$DHS" "$TMP/fi")
+ "$PY" fi50h.py fih500.txt fo500.txt fi500.txt "$DHS" "$TMP/fi"
+ echo "subgev                   (freezein/subgev.py)"
+ "$PY" subgev.py "$DHS" darkcast "$TMP/fi" > /dev/null)
 echo "thermalization           (../cosmology/thermalization.py)"
 "$PY" ../cosmology/thermalization.py --model minimal5 --normalization derived --outdir "$TMP/th" > /dev/null
 
 for f in relic band m500_chiral m500_vl vl_relic vl_id vl_omega; do cp "$TMP/res/$f.pdf" "$OUT/minimal5_$f.pdf"; done
 for f in plane scalar plane_xi; do cp "$TMP/res2/$f.pdf" "$OUT/minimal5_$f.pdf"; done
-for f in fi50 fi500; do cp "$TMP/fi/$f.pdf" "$OUT/minimal5_$f.pdf"; done
+for f in fi50 fi500 subgev; do cp "$TMP/fi/$f.pdf" "$OUT/minimal5_$f.pdf"; done
 cp "$TMP/th/fig1_derived_minimal5.pdf" "$OUT/minimal5_thermalization.pdf"
 ls "$OUT"/minimal5_*.pdf

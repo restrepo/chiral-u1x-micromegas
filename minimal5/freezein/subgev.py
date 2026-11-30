@@ -1,20 +1,24 @@
-"""Sub-GeV dark matter of the chiral model in the (M_Z', eps_DP) plane, with M_A = M_Z'/4, M_B = 1.5 M_A.
+"""Sub-GeV dark matter of the chiral model in the (M_A', eps_DP) plane, with M_A = M_A'/4, M_B = 1.5 M_A.
 
-Usage: python subgev.py DHS.thg DARKCAST_LIMITS_DIR OUT_DIR
+Usage: python subgev.py DHS.thg darkcast OUT_DIR
 Lines of the model (eps_DP = c_W sin(eps)):
-  - eps_min: thermalization by inverse decays, 1.8e-8 sqrt(M_Z'/GeV) (Appendix C), extrapolated below 10 GeV;
-  - freeze-in, Omega_A + Omega_B = 0.12: on-shell Z' made by inverse decays (Hall et al. 0911.1120),
-    yield integrated with the g*(T) of DHS.thg; Gamma(Z' -> SM) = dark-photon width with
-    R(s) from the pion form factor below 1 GeV; BRs to Psi_A, Psi_B from fi50.txt at M_A = M_Z'/4;
-  - thermal scenario excluded by Delta N_eff for M_Z' < 1.2 GeV (Sec. 7).
+  - eps_min: lowest eps for which inverse decays reach Gamma_ID > H (cosmology/decoupling.py), close to
+    1.8e-8 sqrt(M_A'/GeV) of Appendix C (written to subgev_line.txt);
+  - freeze-in, Omega_A + Omega_B = 0.12: on-shell A' made by inverse decays (Hall et al. 0911.1120),
+    yield integrated with the g*(T) of DHS.thg; Gamma(A' -> SM) = dark-photon width with
+    R(s) from the pion form factor below 1 GeV; BRs to Psi_A, Psi_B from fi50.txt at M_A = M_A'/4;
+  - thermal scenario excluded by Delta N_eff > 0.107: Delta N_eff = (10.75/g*s(T_1))^(4/3) with T_1 from
+    inverse decays alone (cosmology/decoupling.py, scattering=False); scattering and the heating of nu_D by
+    Psi annihilations would raise it, so the shaded region is conservative.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
-BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(Z' -> dark) ~ 1.
+BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
 Writes subgev_line.txt and subgev.pdf.
 """
 import sys
 import numpy as np
 from scipy.special import kn
 from scipy.integrate import quad
+import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -27,7 +31,7 @@ ge = lambda T: np.interp(np.log(T), np.log(t[:, 0]), t[:, 2])
 MP, ALPHA, CW = 1.22e19, 1 / 137.036, 0.8815
 s = lambda T: 2 * np.pi**2 / 45 * hs(T) * T**3
 H = lambda T: 1.66 * np.sqrt(ge(T)) * T**2 / MP
-BR_A, BR_B = 0.214, 0.335            # fi50.txt at M_A/M_Z' = 1/4 (weights 53:97:100 with phase space)
+BR_A, BR_B = 0.214, 0.335            # fi50.txt at M_A/M_A' = 1/4 (weights 53:97:100 with phase space)
 MPI, MRHO, GRHO = 0.13957, 0.7753, 0.1491
 
 
@@ -43,7 +47,7 @@ def R(M):
 
 
 def width_SM(M, epsDP):
-    """Gamma(Z' -> SM) of a dark photon, M << M_Z."""
+    """Gamma(A' -> SM) of a dark photon, M << M_Z."""
     def ll(m):
         r = m**2 / M**2
         return 0 if r >= 0.25 else (1 + 2 * r) * np.sqrt(1 - 4 * r)
@@ -52,12 +56,12 @@ def width_SM(M, epsDP):
 
 
 def yield_Zp(M, G):
-    """Number of Z' decays per entropy from f fbar -> Z' (inverse decays), Maxwell-Boltzmann."""
+    """Number of A' decays per entropy from f fbar -> A' (inverse decays), Maxwell-Boltzmann."""
     f = lambda lT: 3 * M**2 * np.exp(lT) * kn(1, M / np.exp(lT)) / (2 * np.pi**2) * G / (s(np.exp(lT)) * H(np.exp(lT)))
     return quad(f, np.log(M / 60), np.log(20 * M), limit=200)[0]
 
 
-# check against micrOMEGAs at M_Z' = 50 GeV: 2 Y must be 1.02e-9 for Gamma = 8.41e-23 GeV (fi50.txt)
+# check against micrOMEGAs at M_A' = 50 GeV: 2 Y must be 1.02e-9 for Gamma = 8.41e-23 GeV (fi50.txt)
 print(f"check 50 GeV: 2Y = {2 * yield_Zp(50, 8.41324e-23):.3e} (micrOMEGAs 1.021e-09)")
 
 EPS0 = 1e-10
@@ -69,10 +73,24 @@ for M in np.logspace(-3, 1, 120):
     rows.append((M, MA, EPS0 * np.sqrt(0.12 / Om), CW * 1.8e-8 * np.sqrt(M)))
 rows = np.array(rows)
 np.savetxt(f"{out}/subgev_line.txt", rows, fmt="%.4e",
-           header="MZp MA epsDP_FI epsDP_min   (M_A = M_Z'/4, M_B = 1.5 M_A, eps_DP = c_W sin eps)")
+           header="MZp MA epsDP_FI epsDP_min   (M_A = M_A'/4, M_B = 1.5 M_A, eps_DP = c_W sin eps)")
 for M in (0.01, 0.1, 1.0, 10.0):
     i = np.argmin(abs(rows[:, 0] - M))
-    print(f"M_Z'={rows[i, 0]:.3g} GeV  eps_DP,FI={rows[i, 2]:.2e}  eps_DP,min={rows[i, 3]:.2e}")
+    print(f"M_A'={rows[i, 0]:.3g} GeV  eps_DP,FI={rows[i, 2]:.2e}  eps_DP,min={rows[i, 3]:.2e}")
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cosmology"))
+from decoupling import T_dec
+MG, EG = np.logspace(-3, 1, 90), np.logspace(-10, -1, 120)     # eps_DP grid
+T1 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG])
+DN = (10.75 / hs(np.where(np.isfinite(T1), T1, 1e3)))**(4 / 3)
+DN[~np.isfinite(T1)] = 0
+EMIN = np.array([EG[np.isfinite(T1[:, j])].min() for j in range(len(MG))])
+for M in (0.1, 1.0, 1.2, 3.0, 7.0):
+    j = np.argmin(abs(MG - M))
+    ex = EG[(DN[:, j] > 0.107)]
+    print(f"M_A'={MG[j]:.3g}: eps_DP,min(T_dec)={EMIN[j]:.2e}, DN at eps_min={DN[EG == EMIN[j], j][0]:.3f}, "
+          f"excluded above eps_DP={ex.min() if len(ex) else np.nan:.2e}")
 
 
 def load(name):
@@ -90,20 +108,20 @@ for name, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", 
     ax.plot(m, e, color=c, lw=1.2)
     i = len(m) // 2 if name != "BaBar_Lees2017lec" else np.argmin(abs(m - 3))
     ax.text(m[i], e[i] * 2.5, lab, color=c, ha="center", fontsize=11)
-mask = rows[:, 0] <= 1.2
-ax.fill_between(rows[mask, 0], rows[mask, 3], Y1, color="0.75", lw=0, zorder=0)
-ax.text(0.035, 3e-6, "thermal: excluded by\n" + r"$\Delta N_{\rm eff}<0.107$", ha="center", fontsize=10, color="0.25")
-ax.plot(rows[:, 0], rows[:, 3], "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
+ax.contourf(MG, EG, DN, levels=[0.107, 1e3], colors=["0.75"], zorder=0)
+ax.contour(MG, EG, DN, levels=[0.107], colors="0.35", linewidths=1.0, zorder=0)
+ax.text(0.035, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.107$", ha="center", fontsize=10, color="0.25")
+ax.plot(MG, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
 ax.plot(rows[:, 0], rows[:, 2], "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
 ax.text(0.01, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlim(X0, X1)
 ax.set_ylim(Y0, Y1)
-ax.set_xlabel(r"$M_{Z'}$ (GeV)")
+ax.set_xlabel(r"$M_{A'}$ (GeV)")
 ax.set_ylabel(r"$\epsilon_{\rm DP}=c_W\sin\epsilon$")
 top = ax.secondary_xaxis("top", functions=(lambda x: x / 4 * 1e3, lambda x: 4 * x / 1e3))
-top.set_xlabel(r"$M_A=M_{Z'}/4$ (MeV)")
+top.set_xlabel(r"$M_A=M_{A'}/4$ (MeV)")
 ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22), fontsize=10)
 fig.tight_layout()
 fig.savefig(f"{out}/subgev.pdf")

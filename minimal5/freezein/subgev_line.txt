@@ -1,4 +1,4 @@
-# MZp MA epsDP_FI epsDP_min   (M_A = M_Z'/4, M_B = 1.5 M_A, eps_DP = c_W sin eps)
+# MZp MA epsDP_FI epsDP_min   (M_A = M_A'/4, M_B = 1.5 M_A, eps_DP = c_W sin eps)
 1.0000e-03 2.5000e-04 inf 5.0176e-10
 1.0805e-03 2.7012e-04 1.4953e-12 5.2156e-10
 1.1674e-03 2.9185e-04 1.2819e-12 5.4214e-10

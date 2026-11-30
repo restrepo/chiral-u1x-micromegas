@@ -125,7 +125,7 @@ The two derivations are in the appendices of [restrepo/dark_radiation](https://g
 
 ## Figures of the draft
 
-The draft [restrepo/dark_radiation](https://github.com/restrepo/dark_radiation) has 14 figures, `figures/minimal5_*.pdf`, all built from scans stored here. One command rebuilds them, without running micrOMEGAs:
+The draft [restrepo/dark_radiation](https://github.com/restrepo/dark_radiation) has 15 figures, `figures/minimal5_*.pdf`, all built from scans stored here. One command rebuilds them, without running micrOMEGAs:
 
 ```bash
 ./setup.sh --no-lanhep                     # only for DHS.thg; or set DHS=/path/to/DHS.thg
@@ -145,6 +145,7 @@ It needs Python 3 with `numpy`, `scipy` and `matplotlib` (`PY=/path/to/python` s
 | `vl_relic`, `vl_id`, `vl_omega` | `minimal5/vl_compare.py` | `minimal5/vl/`, `minimal5/results/band.txt` |
 | `dneff_T` | `minimal5/cosmology/dneff_T.py` | `DHS.thg` only |
 | `fi50`, `fi500` | `minimal5/freezein/fi50h.py` | `minimal5/freezein/fi*.txt`, `fo*.txt` |
+| `subgev` | `minimal5/freezein/subgev.py` | `minimal5/freezein/darkcast/*.lmt` (Darkcast limits), `fi50.txt` (BRs) |
 | `thermalization` | `cosmology/thermalization.py --model minimal5 --normalization derived` | none |
 
 The scans themselves are rerun with the drivers next to them (`scans*/run.sh`, `scan5.c`, `scan5b.c`, `freezein/fi5a.c`, `fi5d.c`, `vl/idvl.c`) inside the micrOMEGAs projects `U1X5`, `U1X5FI` and `U1XVL`. Those projects are not in this repository; they are in the backup below.
