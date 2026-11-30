@@ -1,10 +1,10 @@
-"""Freeze-in of the chiral model through on-shell Z' at M_Z' = 50 GeV.
+"""Freeze-in of the chiral model through on-shell Z' (M_A < M_Z'/2), for the M_Z' of the input.
 
 Usage: python fi50.py fi50.txt DHS.thg OUT_DIR
-fi50.txt is the output of fi5d.c (micrOMEGAs decayAbundance with the SM width of Z', eps = 1e-11).
+fi50.txt (or fi500.txt) is the output of fi5d.c (micrOMEGAs decayAbundance with the SM width of Z', eps = 1e-11).
 Prints, for each M_A: eps_FI (Omega_A + Omega_B = 0.12), the nu_D contribution to Delta N_eff,
 and the largest g_X for which the dark sector does not equilibrate through Z' <-> pairs.
-Writes fi50.pdf.
+Writes fi<M_Z'>_line.txt (and fi<M_Z'>.pdf, superseded by fi50h.py).
 """
 import sys
 import numpy as np
@@ -60,8 +60,9 @@ for MA, MB, gX, MZ, eps, TR, GSM, w, bA, bB, bN, Y, OA, OB in d:
 rows = np.array(rows)
 emin = 1.8e-8 * np.sqrt(d[0, 3])
 print(f"eps_min = {emin:.2e}")
-np.savetxt(f"{out}/fi50_line.txt", rows, fmt="%.4e",
-           header="MA eps_FI dNeff gX_max fA BR_nu   (M_Z' = 50 GeV, M_B = 1.5 M_A)")
+TAG = f"fi{d[0, 3]:.0f}"
+np.savetxt(f"{out}/{TAG}_line.txt", rows, fmt="%.4e",
+           header=f"MA eps_FI dNeff gX_max fA BR_nu   (M_Z' = {d[0, 3]:.0f} GeV, M_B = 1.5 M_A)")
 
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6, 4.5))
@@ -70,7 +71,7 @@ ax.axhline(emin, color="0.4", ls="--", lw=1.2, label=r"$\epsilon_{\min}$ (therma
 ax.axvline(d[0, 3] / 3, color="0.5", ls=":", lw=0.8)
 ax.text(d[0, 3] / 3 * 0.97, 3e-9, r"$M_B=M_{Z'}/2$", rotation=90, ha="right", va="bottom", fontsize=9, color="0.3")
 ax.set_yscale("log")
-ax.set_xlim(0, 25)
+ax.set_xlim(0, d[0, 3] / 2)
 ax.set_ylim(1e-12, 1e-6)
 ax.set_xlabel(r"$M_A$ (GeV)")
 ax.set_ylabel(r"$\epsilon$")
@@ -78,6 +79,6 @@ ax.legend(frameon=False, loc="center right")
 m, e = f"{rows[:, 2].max():.1e}".split("e")
 ax.text(0.03, 0.04, rf"$\Delta N_{{\rm eff}}\leq {m}\times10^{{{int(e)}}}$, $g_X\lesssim 3\times10^{{-5}}$",
         transform=ax.transAxes, ha="left", va="bottom", fontsize=10, bbox=dict(fc="w", ec="0.7"))
-ax.set_title(r"chiral, $M_B=1.5\,M_A$: $M_{Z'}=50\,$GeV", fontsize=12)
+ax.set_title(rf"chiral, $M_B=1.5\,M_A$: $M_{{Z'}}={d[0, 3]:.0f}\,$GeV", fontsize=12)
 fig.tight_layout()
-fig.savefig(f"{out}/fi50.pdf")
+fig.savefig(f"{out}/{TAG}.pdf")

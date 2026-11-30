@@ -1,13 +1,14 @@
-"""Freeze-in of heavier dark matter, M_A > M_Z'/2, at M_Z' = 50 GeV, and the combined figure.
+"""Freeze-in of heavier dark matter, M_A > M_Z'/2, and the combined figure, for the M_Z' of the inputs.
 
-Usage: python fi50h.py fih.txt fo50.txt fi50.txt DHS.thg OUT_DIR
+Usage: python fi50h.py fih.txt fo50.txt fi50.txt DHS.thg OUT_DIR   (M_Z' = 50 GeV)
+       python fi50h.py fih500.txt fo500.txt fi500.txt DHS.thg OUT_DIR   (M_Z' = 500 GeV)
 fih.txt:  fi5a.c (micrOMEGAs darkOmegaFi, SM bath, dark sector feeble, sin(theta) = 1e-14) at
           eps = 1e-10, g_X = 0.01; Omega scales as (eps g_X)^2.
-fo50.txt: scan5.c freeze-out scan at M_Z' = 50 GeV (relic line g_FO, for the reannihilation bound).
+fo50.txt: scan5.c freeze-out scan at the same M_Z' (relic line g_FO, for the reannihilation bound).
 fi50.txt: fi5d.c on-shell line (M_A < M_Z'/2), for the light part of the figure and Gamma(Z'->SM).
 For each M_A it prints (eps g_X)_FI, the largest g_X (no reannihilation, 0.6 g_FO), the largest eps
 (the nu_D bath filled by f fbar -> Z' -> nu_D nu_D stays too cold to thermalize Psi), and the
-Delta N_eff reached there. Writes fi50.pdf (replaces the light-only version) and fi50h_band.txt.
+Delta N_eff reached there. Writes fi<M_Z'>.pdf and fi<M_Z'>h_band.txt.
 """
 import sys
 import numpy as np
@@ -23,7 +24,9 @@ t = np.loadtxt(thg)
 t = t[t[:, 0] > 0][::-1]
 hs = lambda T: np.interp(np.log(T), np.log(t[:, 0]), t[:, 1])
 ge = lambda T: np.interp(np.log(T), np.log(t[:, 0]), t[:, 2])
-MP, MZ = 1.22e19, 50.0
+MP = 1.22e19
+MZ = np.loadtxt(fil)[0, 3]
+TAG = f"fi{MZ:.0f}"
 s = lambda T: 2 * np.pi**2 / 45 * hs(T) * T**3
 H = lambda T: 1.66 * np.sqrt(ge(T)) * T**2 / MP
 rho = lambda T: np.pi**2 / 30 * ge(T) * T**4
@@ -79,8 +82,8 @@ for MA, e, g, a in zip(h[:, 0], eg, gmax, fA):
     print(f"MA={MA:5.0f} (eps gX)_FI={e:.2e} fA={a:.2f} gX_FO={g/0.6:.3f} -> eps in [{elo:.1e}, {ec:.1e}]"
           f" gX in [{e/ec:.1e}, {g:.1e}] dNeff {dN(elo):.0e}..{dN(ec):.0e} xi_c={xi(ec):.3f}")
 rows = np.array(rows)
-np.savetxt(f"{out}/fi50h_band.txt", rows, fmt="%.4e",
-           header="MA epsgX_FI gX_max eps_low eps_up gX_low dNeff(eps_low) dNeff(eps_up)   (M_Z'=50 GeV)")
+np.savetxt(f"{out}/{TAG}h_band.txt", rows, fmt="%.4e",
+           header=f"MA epsgX_FI gX_max eps_low eps_up gX_low dNeff(eps_low) dNeff(eps_up)   (M_Z'={MZ:.0f} GeV)")
 
 # light part: eps_FI from fi50.txt
 OA, OB = l[:, 12], l[:, 13]
@@ -88,14 +91,16 @@ el = l[:, 4] * np.sqrt(0.12 / (OA + OB))
 
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.4, 4.6))
-ax.plot(l[:, 0], el, "k", lw=1.8, label=r"$f\bar f\to Z'\to\Psi\bar\Psi$, $g_X\lesssim 10^{-4}$")
+ax.plot(l[:, 0], el, "k", lw=1.8, label=r"$f\bar f\to Z'\to\Psi\bar\Psi$, $g_X\lesssim 10^{-4}$" if MZ < 100 else r"$f\bar f\to Z'\to\Psi\bar\Psi$")
 ax.fill_between(rows[:, 0], rows[:, 3], rows[:, 4], where=rows[:, 4] > rows[:, 3], color="C0", alpha=0.35, lw=0,
                 label=r"$f\bar f\to Z^{(\prime)*}\to\Psi\bar\Psi$, $\epsilon g_X$ fixed")
 ax.plot(rows[:, 0], rows[:, 3], color="C0", lw=1)
 ax.plot(rows[:, 0], rows[:, 4], color="C0", lw=1)
 ax.axhline(emin, color="0.4", ls="--", lw=1.2, label=r"$\epsilon_{\min}$ (thermalization)")
-for x, lab, y, left in ((MZ / 3, r"$M_B=M_{Z'}/2$", 1.5e-10, True), (MZ / 2, r"$M_A=M_{Z'}/2$", 1e-9, False),
-                       (91.19 / 2, r"$M_A=M_Z/2$", 3e-12, False)):
+marks = [(MZ / 3, r"$M_B=M_{Z'}/2$", 1.5e-10, True), (MZ / 2, r"$M_A=M_{Z'}/2$", 1e-9, False)]
+if MZ < 91.19:
+    marks.append((91.19 / 2, r"$M_A=M_Z/2$", 3e-12, False))
+for x, lab, y, left in marks:
     ax.axvline(x, color="0.5", ls=":", lw=0.8)
     ax.text(x * (0.96 if left else 1.04), y, lab, rotation=90, ha="right" if left else "left", va="bottom",
             fontsize=8, color="0.3")
@@ -106,6 +111,6 @@ ax.set_ylim(1e-12, 1e-6)
 ax.set_xlabel(r"$M_A$ (GeV)")
 ax.set_ylabel(r"$\epsilon$")
 ax.legend(frameon=False, loc="upper left", fontsize=9, bbox_to_anchor=(0, 0.93))
-ax.set_title(r"freeze-in, chiral, $M_B=1.5\,M_A$, $M_{Z'}=50\,$GeV", fontsize=12)
+ax.set_title(rf"freeze-in, chiral, $M_B=1.5\,M_A$, $M_{{Z'}}={MZ:.0f}\,$GeV", fontsize=12)
 fig.tight_layout()
-fig.savefig(f"{out}/fi50.pdf")
+fig.savefig(f"{out}/{TAG}.pdf")
