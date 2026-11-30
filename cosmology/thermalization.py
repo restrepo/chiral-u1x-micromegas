@@ -31,10 +31,11 @@ single RH Weyl fermion of charge 10. Gamma_ID and H do not involve dark
 charges and are unchanged. In Gamma_I, Q_X^2 is the sum of Q^2 over the
 massless dark Weyl fermions (Appendix B of the draft), 10^2 = 100 for nu_D
 (113 for the charges 7 and 8 of the old model, 64 in the paper), and the
-Z' width is that into nu_D alone. The Gamma_I of the old model (paper charges) is
-drawn in gray for comparison.
+Z' width is that into nu_D alone. With --compare-old the Gamma_I of the old model
+(paper charges) is drawn in gray for comparison.
 
-Usage:  python3 thermalization.py [--normalization paper|derived] [--model old|minimal5] [--outdir DIR]
+Usage:  python3 thermalization.py [--normalization paper|derived] [--model old|minimal5]
+                                  [--compare-old] [--outdir DIR]
 """
 import argparse
 from pathlib import Path
@@ -138,11 +139,11 @@ def window(T, rate, H):
     return t1, t0
 
 
-def panel(ax, M, gX, eps, normalization, T, model="old"):
+def panel(ax, M, gX, eps, normalization, T, model="old", compare_old=False):
     gid = gamma_id_paper(T, M, eps) if normalization == "paper" else gamma_id_derived(T, M, eps)
     gi = gamma_i(T, M, gX, eps, normalization, model)
     H = hubble(T)
-    if model != "old":
+    if model != "old" and compare_old:
         ax.loglog(T, gamma_i(T, M, gX, eps, normalization), "-", color="0.65", lw=1.0,
                   label=r"$\Gamma_I$, He et al.")
     ax.loglog(T, gi, "k-", lw=1.2, label=r"$\Gamma_I$" if model == "old" else r"$\Gamma_I$, $\nu_D$")
@@ -163,6 +164,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--normalization", choices=["paper", "derived"], default="paper")
     p.add_argument("--model", choices=["old", "minimal5"], default="old")
+    p.add_argument("--compare-old", action="store_true", help="also draw Gamma_I of the old model in gray")
     p.add_argument("--outdir", default="figures")
     p.add_argument("--points", type=int, default=1000, help="temperatures on a log grid from 0.1 to 1000 GeV")
     a = p.parse_args()
@@ -176,9 +178,9 @@ def main():
     print(f"{'M_Zp':>6} {'g_X':>7} {'eps':>7}   T1 [GeV]   T0 [GeV]   (Gamma_ID > H for T1 < T < T0)")
     for n, (M, gX, eps) in enumerate(PANELS, 1):
         ax = axes.flat[n - 1]
-        cr = panel(ax, M, gX, eps, a.normalization, T, a.model)
+        cr = panel(ax, M, gX, eps, a.normalization, T, a.model, a.compare_old)
         f1, a1 = plt.subplots(figsize=(4.6, 3.5))
-        panel(a1, M, gX, eps, a.normalization, T, a.model)
+        panel(a1, M, gX, eps, a.normalization, T, a.model, a.compare_old)
         f1.tight_layout()
         f1.savefig(out / f"thermalize{n}{suffix}.pdf")
         plt.close(f1)
