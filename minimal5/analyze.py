@@ -7,7 +7,8 @@ band.txt, relic.pdf and band.pdf.
 
 * Relic line: Omega_A h^2 + Omega_B h^2 = 0.12, log-interpolated in g_X at each M_A
   (annihilation into the SM is suppressed by eps^2, so the line does not depend on eps).
-* LZ edge: sum_i (Omega_i/Omega) sigma_i / sigma_LZ(M_i) = 1, with sigma_i proportional to eps^2.
+* LZ edge: (Z/A)^2 sum_i (Omega_i/Omega) sigma_i / sigma_LZ(M_i) = 1, with sigma_i proportional
+  to eps^2 and (Z/A)^2 for xenon because the Z' couples to protons only.
 * Thermalization edge: the smallest eps for which Gamma_ID > H at some T
   (factors of Fig. 1 of arXiv:2506.04718, as in the companion notes).
 * Delta N_eff = (10.75/g*s(T1))^(4/3) for one massless fermion.
@@ -30,6 +31,11 @@ LZ_M = np.array([9., 11, 13, 16, 17, 19, 21, 23, 26, 29, 32, 36, 40, 43, 46, 65,
 LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.856e-48, 5.045e-48, 3.919e-48,
                         3.264e-48, 2.910e-48, 2.581e-48, 2.427e-48, 2.293e-48, 2.212e-48,
                         2.181e-48, 2.217e-48, 2.268e-48, 2.546e-48, 3.214e-48, 4.208e-48])
+
+
+# Z' exchange couples to protons only: the xenon rate is (Z/A)^2 of the
+# isospin-symmetric one that the LZ limit assumes.
+ISO = (54 / 131.29)**2
 
 
 def lz(M):
@@ -108,7 +114,7 @@ for k, M in enumerate((10, 30)):
             om, oa, ob = interp(5), interp(6), interp(7)
             sa, sb = interp(8), interp(9)
             mb = b[0, 1]
-            Rlz = (oa / om) * sa / lz(ma) + (ob / om) * sb / lz(mb)
+            Rlz = ISO * ((oa / om) * sa / lz(ma) + (ob / om) * sb / lz(mb))
             emax = 1e-6 / np.sqrt(Rlz) if np.isfinite(Rlz) else np.nan
             T1lo = T1(M, emin * 1.0001)
             T1hi = T1(M, emax) if np.isfinite(emax) and emax > emin else np.nan
@@ -146,7 +152,7 @@ for k, M in enumerate((10, 30)):
     cs = axR[k].contour(mas, lgg, sig, levels=np.arange(-15, -7), colors="#b2182b", linestyles="--", linewidths=0.9)
     axR[k].clabel(cs, fmt=lambda v: rf"$10^{{{v:.0f}}}$", fontsize=8)
     ok = mas >= LZ_M[0]
-    axR[k].plot(mas[ok], 0.5 * np.log10(lz(mas[ok]) / (cA[ok])), color="#1a9850", lw=1.8)
+    axR[k].plot(mas[ok], 0.5 * np.log10(lz(mas[ok]) / (ISO * cA[ok])), color="#1a9850", lw=1.8)
     axR[k].text(0.97, 0.04, rf"$\epsilon={eps_p/1e-6:g}\times10^{{-6}}$", transform=axR[k].transAxes, ha="right", fontsize=10)
     axB[k].axhline(emin, color="k", ls="--", lw=1)
     axB[k].text(10.5, emin * 1.3, r"$\epsilon_{\min}$ (thermalization)", fontsize=10)

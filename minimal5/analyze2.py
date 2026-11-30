@@ -8,7 +8,8 @@ scalar.pdf and scalar.txt.
 * Relic line: largest g_X with Omega_A h^2 + Omega_B h^2 = 0.12 (as in analyze.py).
 * SI cross sections from the proton amplitudes: the Z' part f - h scales with eps,
   the Higgs-portal part h with sin(theta); the cross term cancels between particle
-  and antiparticle, so sigma = sigma_Z'(eps) + sigma_H(theta).
+  and antiparticle, so sigma = sigma_Z'(eps) + sigma_H(theta).  The Z' part couples to
+  protons only and is compared with LZ as (Z/A)^2 sigma_Z' (Appendix I of the draft).
 * Plane: eps_min (thermalization), eps_max (LZ, theta = 0), and Delta N_eff at the
   decoupling temperature T_dec of cosmology/decoupling.py (inverse decay plus off-shell
   scattering, with g_X on the relic line), and the line T_dec = M_A/20 below which
@@ -69,6 +70,12 @@ dneff = lambda T: (10.75 / hs(T))**(4 / 3)
 mN = 0.939
 
 
+# The Z' part couples to protons only (Z + Z' exchange at q^2 = 0 is the e.m. current),
+# so the xenon rate is (Z/A)^2 of the isospin-symmetric one that the LZ limit assumes;
+# the Higgs-portal part couples equally to protons and neutrons.
+ISO = (54 / 131.29)**2
+
+
 def sig(f, fb, M):
     mu = mN * M / (mN + M)
     return 4 / np.pi * 3.8937966e8 * mu**2 * (f**2 + fb**2) / 2
@@ -94,7 +101,7 @@ def lz_ratios(row):
     MA, MB, om, oa, ob = row[0], row[1], row[7], row[8], row[9]
     f, h = row[12:16], row[16:20]
     z = f - h
-    RZ = oa / om * sig(z[0], z[1], MA) / lz(MA) + ob / om * sig(z[2], z[3], MB) / lz(MB)
+    RZ = ISO * (oa / om * sig(z[0], z[1], MA) / lz(MA) + ob / om * sig(z[2], z[3], MB) / lz(MB))
     RH = oa / om * sig(h[0], h[1], MA) / lz(MA) + ob / om * sig(h[2], h[3], MB) / lz(MB)
     return RZ, RH
 
