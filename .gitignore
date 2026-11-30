@@ -1,2 +1,3 @@
 build/
 __pycache__/
+minimal5/results2/plane_Tdec_*.npz
