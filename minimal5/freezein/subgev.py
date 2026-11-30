@@ -7,7 +7,8 @@ Lines of the model (eps_DP = c_W sin(eps)):
   - freeze-in, Omega_A + Omega_B = 0.12: on-shell A' made by inverse decays (Hall et al. 0911.1120),
     yield integrated with the g*(T) of DHS.thg; Gamma(A' -> SM) = dark-photon width with
     R(s) from the pion form factor below 1 GeV; BRs to Psi_A, Psi_B from fi50.txt at M_A = M_A'/4;
-  - thermal scenario excluded by Delta N_eff > 0.107: Delta N_eff = (10.75/g*s(T_1))^(4/3) with T_1 from
+  - thermal scenario excluded by Delta N_eff > 0.107 (CMB + BAO + BBN, 95% CL; light gray) and by the most
+    conservative bound, Delta N_eff > 0.21 (sensitivity of P-ACT-LB, CMB alone; dark gray): Delta N_eff = (10.75/g*s(T_1))^(4/3) with T_1 from
     inverse decays alone (cosmology/decoupling.py, scattering=False); scattering and the heating of nu_D by
     Psi annihilations would raise it, so the shaded region is conservative.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
@@ -86,11 +87,11 @@ T1 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG
 DN = (10.75 / hs(np.where(np.isfinite(T1), T1, 1e3)))**(4 / 3)
 DN[~np.isfinite(T1)] = 0
 EMIN = np.array([EG[np.isfinite(T1[:, j])].min() for j in range(len(MG))])
-for M in (0.1, 1.0, 1.2, 3.0, 7.0):
+for M in (0.1, 0.5, 0.7, 1.0, 1.2, 3.0, 5.0, 7.0):
     j = np.argmin(abs(MG - M))
-    ex = EG[(DN[:, j] > 0.107)]
+    ex, ex2 = EG[(DN[:, j] > 0.107)], EG[(DN[:, j] > 0.21)]
     print(f"M_A'={MG[j]:.3g}: eps_DP,min(T_dec)={EMIN[j]:.2e}, DN at eps_min={DN[EG == EMIN[j], j][0]:.3f}, "
-          f"excluded above eps_DP={ex.min() if len(ex) else np.nan:.2e}")
+          f"excluded above eps_DP={ex.min() if len(ex) else np.nan:.2e} (0.107), {ex2.min() if len(ex2) else np.nan:.2e} (0.21)")
 
 
 def load(name):
@@ -108,9 +109,12 @@ for name, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", 
     ax.plot(m, e, color=c, lw=1.2)
     i = len(m) // 2 if name != "BaBar_Lees2017lec" else np.argmin(abs(m - 3))
     ax.text(m[i], e[i] * 2.5, lab, color=c, ha="center", fontsize=11)
-ax.contourf(MG, EG, DN, levels=[0.107, 1e3], colors=["0.75"], zorder=0)
+ax.contourf(MG, EG, DN, levels=[0.107, 0.21, 1e3], colors=["0.85", "0.68"], zorder=0)
 ax.contour(MG, EG, DN, levels=[0.107], colors="0.35", linewidths=1.0, zorder=0)
-ax.text(0.035, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.107$", ha="center", fontsize=10, color="0.25")
+ax.contour(MG, EG, DN, levels=[0.21], colors="0.2", linewidths=1.0, linestyles="-.", zorder=0)
+ax.text(0.035, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.21$", ha="center", fontsize=10, color="0.15")
+ax.annotate(r"$\Delta N_{\rm eff}>0.107$", xy=(7.2, 1e-3), xytext=(3.2, 2.5e-7), fontsize=8, color="0.3", ha="center",
+            arrowprops=dict(arrowstyle="->", color="0.4", lw=0.7))
 ax.plot(MG, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
 ax.plot(rows[:, 0], rows[:, 2], "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
 ax.text(0.01, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
