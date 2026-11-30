@@ -62,13 +62,17 @@ _ok = np.isfinite(_F)
 
 def gamma_i_off(T, M, eps, gX):
     x = M / np.asarray(T, float)
-    lf = np.interp(np.log(x), np.log(_X[_ok]), np.log(_F[_ok]))
+    X, lF = np.log(_X[_ok]), np.log(_F[_ok])
+    lf = np.interp(np.log(x), X, lF)
+    # beyond the table (T < M/400) the contact limit Gamma ~ T^5/M^4, i.e. f ~ x^-5,
+    # which the table already follows at its end
+    lf = np.where(np.log(x) > X[-1], lF[-1] - 5 * (np.log(x) - X[-1]), lf)
     return eps**2 * gX**2 * QX2 * M * np.exp(lf)
 
 
 def T_dec(M, eps, gX, scattering=True):
     """Lowest T with Gamma_ID (+ Gamma_I,off) > H; nan if never thermalized."""
-    Ts = np.logspace(np.log10(M / 300), np.log10(M * 5), 700)
+    Ts = np.logspace(np.log10(M / 1e5), np.log10(M * 5), 1200)
     r = gamma_id(Ts, M, eps) + (gamma_i_off(Ts, M, eps, gX) if scattering else 0)
     above = r > hubble(Ts)
     if not above.any():

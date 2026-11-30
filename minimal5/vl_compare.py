@@ -92,6 +92,8 @@ for ax, M in zip(axs, (10, 30)):
     ax.text(0.6 * M, 1e-9, "overabundant\n" + r"for $g_X\leq 1$", fontsize=9, color="C3", ha="center")
     ax.text(0.76 * M, 3e-2, "dwarfs: below\nsensitivity", fontsize=8, color="C2")
     ax.axhline(1, color="k", lw=1)
+    ax.axhspan(1, 1e4, color="0.5", alpha=0.12, lw=0)
+    ax.text(58, 1.6, "excluded (signal > limit)", fontsize=9, color="0.3", ha="right", va="bottom")
     ax.axvspan(0.74 * M, M, color="C0", alpha=0.10)
     ax.set_xscale("log")
     ax.set_yscale("log")
