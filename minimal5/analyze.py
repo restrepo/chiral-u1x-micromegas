@@ -159,10 +159,9 @@ for k, M in enumerate((10, 30)):
     axR[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
     axB[k].set_title(rf"$M_{{Z'}}={M}\,$GeV")
     for ax in (axR[k], axB[k]):
-        ax.set_xscale("log")
         ax.set_xlabel(r"$M_A$ (GeV)")
-    axB[k].set_yscale("log")
-axR[0].set_ylabel(r"$\log_{10} g_X$ on $\Omega_A h^2+\Omega_B h^2=0.12$")
+    axB[k].set_xscale("log"); axB[k].set_yscale("log")
+axR[0].set_ylabel(r"$\log_{10}(g_X)$")
 axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
 axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_A)$ (pb)")
