@@ -32,9 +32,7 @@ def relic_line(f):
 
 
 # LZ limit and isospin factor of analyze.py (the A' couples to protons only)
-src = open("analyze.py").read()
-exec(src[src.index("# LZ 2024 SI limit"):src.index("def lz(M):")])
-exec(src[src.index("def lz(M):"):].split("\n\n\n")[0])
+from ddlimits import ISO, PX_M, lz
 EPS_PANEL = {10: 1e-6, 30: 5e-6}      # as in Fig. 2 (relic.pdf)
 
 
@@ -54,7 +52,7 @@ for k, M in enumerate((10, 30)):
     for r, c in ((1.2, "0.75"), (1.5, "0.55"), (1.9, "0.35")):
         b = band[(band[:, 0] == M) & (band[:, 1] == r)]
         ax[k].plot(b[:, 2], np.log10(b[:, 4]), color=c, lw=1.2, ls=":",
-                   label=rf"chiral, $M_B/M_A={r}$" if k == 0 else None)
+                   label=rf"chiral, $m_2/m_1={r}$" if k == 0 else None)
     v = relic_line(f"vl/scan_vl_M{M}.txt.gz")
     v = v[v[:, 0] > 0.6 * M]
     ax[k].plot(v[:, 0], v[:, 1], "k", lw=1.8, label="vector-like, $Q_N=0$" if k == 0 else None)
@@ -70,7 +68,7 @@ for k, M in enumerate((10, 30)):
     ax[k].set_xscale("log")
     ax[k].set_xlim(2, 100)
     ax[k].set_ylim(-3, 0)
-    ax[k].set_xlabel(r"$M_\chi$, $M_A$ (GeV)")
+    ax[k].set_xlabel(r"$M_\chi$, $m_1$ (GeV)")
     ax[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
 ax[0].set_ylabel(r"$\log_{10} g_X$ on $\Omega h^2=0.12$")
 ax[0].legend(frameon=False, fontsize=9, loc="lower right")

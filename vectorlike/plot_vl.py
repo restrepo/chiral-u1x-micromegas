@@ -70,7 +70,7 @@ def panel(vl, ch, tag, title, ylim, out):
 
 
 vl, ch, out = sys.argv[1:4]
-panel(vl, ch, "a", r"Vector-like Dirac, $Q_V=4$, $M_{Z'}=10\,$GeV, $\epsilon=10^{-6}$",
+panel(vl, ch, "a", r"Vector-like Dirac, $Q_V=4$, $M_{A'}=10\,$GeV, $\epsilon=10^{-6}$",
       (-4, 0), f"{out}/vl_a.pdf")
-panel(vl, ch, "d", r"Vector-like Dirac, $Q_V=4$, $M_{Z'}=30\,$GeV, $\epsilon=5\times10^{-6}$",
+panel(vl, ch, "d", r"Vector-like Dirac, $Q_V=4$, $M_{A'}=30\,$GeV, $\epsilon=5\times10^{-6}$",
       (-4, 0), f"{out}/vl_d.pdf")

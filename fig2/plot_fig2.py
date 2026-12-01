@@ -64,5 +64,5 @@ def panel(scan_dir, tag, title, out):
 
 
 scan_dir, out_dir = sys.argv[1], sys.argv[2]
-panel(scan_dir, "a", r"Dirac, SI, $M_{Z'}=10\,$GeV, $\epsilon=10^{-6}$", f"{out_dir}/dirac_a_repro.pdf")
-panel(scan_dir, "d", r"Dirac, SI, $M_{Z'}=30\,$GeV, $\epsilon=5\times10^{-6}$", f"{out_dir}/dirac_d_repro.pdf")
+panel(scan_dir, "a", r"Dirac, SI, $M_{A'}=10\,$GeV, $\epsilon=10^{-6}$", f"{out_dir}/dirac_a_repro.pdf")
+panel(scan_dir, "d", r"Dirac, SI, $M_{A'}=30\,$GeV, $\epsilon=5\times10^{-6}$", f"{out_dir}/dirac_d_repro.pdf")

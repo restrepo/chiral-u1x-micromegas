@@ -97,8 +97,8 @@ v = load(f"{data}/vl_M500.txt.gz", 6)
 # R = LZ signal/limit at EPS, both components weighted by their abundance
 Rc = ISO * (c[:, 6] * c[:, 8] / lz(c[:, 0]) + c[:, 7] * c[:, 9] / lz(c[:, 1])) / c[:, 5]
 Rv = ISO * v[:, 5] / lz(v[:, 0])
-models = [("chiral, $M_B=1.5\\,M_A$", c[:, 0], c[:, 2], c[:, 5], c[:, 8], Rc, r"$M_A$"),
-          ("vector-like, $Q_N=0$", v[:, 0], v[:, 1], v[:, 2], v[:, 5], Rv, r"$M_\chi$, $M_A$")]
+models = [("chiral, $m_2=1.5\\,m_1$", c[:, 0], c[:, 2], c[:, 5], c[:, 8], Rc, r"$m_1$"),
+          ("vector-like, $Q_N=0$", v[:, 0], v[:, 1], v[:, 2], v[:, 5], Rv, r"$M_\chi$, $m_1$")]
 
 emin = eps_min(MZ)
 print(f"eps_min = {emin:.3g}")
@@ -121,10 +121,10 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
     else:   # the chiral relic line for comparison, as in vl_relic.pdf
         ax.plot(chiral_line[:, 0], chiral_line[:, 1], color="0.45", lw=1.5, ls=":")
         ax.plot([], [], "k", lw=1.8, label="vector-like")
-        ax.plot([], [], color="0.45", lw=1.5, ls=":", label=r"chiral, $M_B=1.5\,M_A$")
+        ax.plot([], [], color="0.45", lw=1.5, ls=":", label=r"chiral, $m_2=1.5\,m_1$")
         ax.legend(frameon=False, fontsize=9, loc="lower right", bbox_to_anchor=(1, 0.1))
     marks = [(MZ / 2, r"$M_{A'}/2$"), (MZ, r"$M_{A'}$")]
-    marks += [(MZ / 3, r"$M_B=M_{A'}/2$")] if tag == "chiral" else [((MZ + MH) / 2, r"$A's$")]
+    marks += [(MZ / 3, r"$m_2=M_{A'}/2$")] if tag == "chiral" else [((MZ + MH) / 2, r"$A's$")]
     for k, (x, lab) in enumerate(marks):
         ax.axvline(x, color="0.5", lw=0.8, ls=":")
         left = tag == "chiral" and k == 2 or tag == "vl" and k == 0

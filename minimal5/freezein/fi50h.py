@@ -97,9 +97,9 @@ ax.fill_between(rows[:, 0], rows[:, 3], rows[:, 4], where=rows[:, 4] > rows[:, 3
 ax.plot(rows[:, 0], rows[:, 3], color="C0", lw=1)
 ax.plot(rows[:, 0], rows[:, 4], color="C0", lw=1)
 ax.axhline(emin, color="0.4", ls="--", lw=1.2, label=r"$\epsilon_{\min}$ (thermalization)")
-marks = [(MZ / 3, r"$M_B=M_{A'}/2$", 1.5e-10, True), (MZ / 2, r"$M_A=M_{A'}/2$", 1e-9, False)]
+marks = [(MZ / 3, r"$m_2=M_{A'}/2$", 1.5e-10, True), (MZ / 2, r"$m_1=M_{A'}/2$", 1e-9, False)]
 if MZ < 91.19:
-    marks.append((91.19 / 2, r"$M_A=M_Z/2$", 3e-12, False))
+    marks.append((91.19 / 2, r"$m_1=M_Z/2$", 3e-12, False))
 for x, lab, y, left in marks:
     ax.axvline(x, color="0.5", ls=":", lw=0.8)
     ax.text(x * (0.96 if left else 1.04), y, lab, rotation=90, ha="right" if left else "left", va="bottom",
@@ -108,9 +108,9 @@ ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlim(1, rows[-1, 0])
 ax.set_ylim(1e-12, 1e-6)
-ax.set_xlabel(r"$M_A$ (GeV)")
+ax.set_xlabel(r"$m_1$ (GeV)")
 ax.set_ylabel(r"$\epsilon$")
 ax.legend(frameon=False, loc="upper left", fontsize=9, bbox_to_anchor=(0, 0.93))
-ax.set_title(rf"freeze-in, chiral, $M_B=1.5\,M_A$, $M_{{A'}}={MZ:.0f}\,$GeV", fontsize=12)
+ax.set_title(rf"freeze-in, chiral, $m_2=1.5\,m_1$, $M_{{A'}}={MZ:.0f}\,$GeV", fontsize=12)
 fig.tight_layout()
 fig.savefig(f"{out}/{TAG}.pdf")

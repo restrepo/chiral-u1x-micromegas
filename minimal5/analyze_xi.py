@@ -92,7 +92,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.plot(MZf, [eps_min(m) for m in MZf], "k--", lw=1)
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-3)
-    a_.set_title(rf"$M_A={MA:g}\,$GeV, $M_B=1.5\,M_A$")
+    a_.set_title(rf"$m_1={MA:g}\,$GeV, $m_2=1.5\,m_1$")
     a_.set_xlabel(r"$M_{A'}$ (GeV)")
 ax[0].set_ylabel(r"$\epsilon$")
 ax[0].legend(frameon=False, fontsize=9, loc="upper left")

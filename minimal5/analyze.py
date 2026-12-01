@@ -149,8 +149,8 @@ for k, M in enumerate((10, 30)):
         xi_rows.extend((M, float(r), m, g) for m, g in lx)
         for row in line:
             rows_out.append((M, float(r)) + tuple(row))
-        axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$M_B/M_A={r}$")
-        axB[k].plot(line[:, 0], line[:, 5], color=c, label=rf"$\epsilon_{{\max}}$, $M_B/M_A={r}$")
+        axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$m_2/m_1={r}$")
+        axB[k].plot(line[:, 0], line[:, 5], color=c, label=rf"$\epsilon_{{\max}}$, $m_2/m_1={r}$")
     # Delta N_eff > 0.107 for every eps of the band, for all three ratios (the panel eps alone is printed)
     cp, cb = np.nanmin(np.array(cuts), axis=0)
     axR[k].axvspan(2, cb, color="0.75", lw=0, zorder=0)
@@ -174,13 +174,13 @@ for k, M in enumerate((10, 30)):
     axR[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
     axB[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
     for ax in (axR[k], axB[k]):
-        ax.set_xlabel(r"$M_A$ (GeV)")
+        ax.set_xlabel(r"$m_1$ (GeV)")
     axB[k].set_xscale("log"); axB[k].set_yscale("log")
 axR[0].set_ylabel(r"$\log_{10}(g_X)$")
 axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
-axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_A)$ (pb)")
-axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, XENONnT, PandaX-4T: $\Psi_A$ as all dark matter")
+axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_1)$ (pb)")
+axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, XENONnT, PandaX-4T: $\Psi_1$ as all dark matter")
 axR[0].fill_between([], [], color="0.75", label=r"$\Delta N_{\rm eff}>0.107$ for every $\epsilon$")
 for ax in axR:
     ax.set_ylim(-4, -0.5)

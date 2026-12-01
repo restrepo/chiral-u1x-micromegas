@@ -14,8 +14,8 @@ LZ_M = np.array([9., 11, 13, 16, 17, 19, 21, 23, 26, 29, 32, 36, 40])
 LZ_S = 1e36 * np.array([9.797e-47, 2.640e-47, 1.214e-47, 5.856e-48, 5.045e-48, 3.919e-48,
                         3.264e-48, 2.910e-48, 2.581e-48, 2.427e-48, 2.293e-48, 2.212e-48, 2.181e-48])
 
-CASES = {"f4": (r"$M_{Z'}=30\,$GeV,  $\epsilon=10^{-3}$,  $M_M=30\,$GeV", "4"),
-         "f5": (r"$M_{Z'}=5\,$GeV,  $\epsilon=5\times10^{-4}$,  $M_M=30\,$GeV", "5")}
+CASES = {"f4": (r"$M_{A'}=30\,$GeV,  $\epsilon=10^{-3}$,  $M_M=30\,$GeV", "4"),
+         "f5": (r"$M_{A'}=5\,$GeV,  $\epsilon=5\times10^{-4}$,  $M_M=30\,$GeV", "5")}
 
 src, out = sys.argv[1:3]
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})

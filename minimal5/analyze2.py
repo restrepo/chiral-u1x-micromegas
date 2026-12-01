@@ -159,14 +159,14 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.plot(line[:, 1], line[:, 4], "C3", lw=1.5)
     # freeze-out after T1 (dark sector already decoupled): T1 > M_A/20
     ct = a_.contour(MZgrid, EPS, T1map, levels=[MA / 20], colors="C1", linewidths=1.8, linestyles=":")
-    for c, txt, col, x0 in ((cb, "0.107", "k", 60), (ct, r"$T_{\rm dec}=M_A/20$", "C1", {10: 5, 30: 30}.get(MA, 70))):
+    for c, txt, col, x0 in ((cb, "0.107", "k", 60), (ct, r"$T_{\rm dec}=m_1/20$", "C1", {10: 5, 30: 30}.get(MA, 70))):
         v = max(c.allsegs[0], key=len)
         i = np.argmin(abs(np.log(v[:, 0] / x0)))
         a_.text(*v[i], txt, color=col, fontsize=9, ha="center", va="top" if col == "C1" else "bottom",
                 bbox=dict(fc="w", ec="none", alpha=0.7, pad=0.5))
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-2)
-    a_.set_title(rf"$M_A={MA:g}\,$GeV, $M_B=1.5\,M_A$")
+    a_.set_title(rf"$m_1={MA:g}\,$GeV, $m_2=1.5\,m_1$")
     a_.set_xlabel(r"$M_{A'}$ (GeV)")
     a_.text(1.2, 2e-9, "not thermalized", fontsize=10)
     a_.text(1.2, 2e-3, "LZ", fontsize=11, color="C3")
@@ -204,10 +204,10 @@ for k, MZ in enumerate(np.unique(sc[:, 3])):
         ok = line[:, 2] >= LZ_M[0]
         ax[0, k].plot(line[ok, 2], np.log10(line[ok, 6]), color=f"C{j}", ls="--", lw=1)
         ax[1, k].plot(line[:, 2], line[:, 5], color=f"C{j}")
-    ax[0, k].set_title(rf"$M_{{A'}}={MZ:g}\,$GeV, $M_B=1.5\,M_A$, $\sin\theta=0.01$")
+    ax[0, k].set_title(rf"$M_{{A'}}={MZ:g}\,$GeV, $m_2=1.5\,m_1$, $\sin\theta=0.01$")
     ax[1, k].set_yscale("log")
     ax[1, k].set_xscale("log")
-    ax[1, k].set_xlabel(r"$M_A$ (GeV)")
+    ax[1, k].set_xlabel(r"$m_1$ (GeV)")
 ax[0, 0].set_ylabel(r"$\log_{10} g_X$ (relic)")
 ax[1, 0].set_ylabel(r"LZ bound on $|\sin\theta|$")
 ax[0, 0].plot([], [], "k--", lw=1, label=r"LZ, $\epsilon=10^{-6}$")
