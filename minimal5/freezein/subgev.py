@@ -22,7 +22,8 @@ Lines of the model (eps_DP = c_W sin(eps)):
   - micrOMEGAs bands eps_min-eps_max of Figs. 3 and 4 of the draft at those points, for comparison.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
-Writes subgev_line.txt, subgev.pdf (x-axis M_A' up to 10 GeV) and subgev_MA.pdf (x-axis M_A up to 100 GeV).
+Writes subgev_line.txt, subgev.pdf (x-axis M_A' up to 10 GeV) and subgev_MA.pdf (x-axis M_A up to 100 GeV,
+thermal scenario only: no freeze-in line).
 """
 import sys
 import numpy as np
@@ -174,7 +175,7 @@ plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 def plot(xs, name, X1):
     """xs = 1: x-axis M_A' (M_A on top); xs = 1/4: x-axis M_A (M_A' on top); X1: right edge in M_A'."""
     fig, ax = plt.subplots(figsize=(6.6, 5))
-    X0, Y0, Y1 = 1e-3, 1e-13, 1e-1
+    X0, Y0, Y1 = 1e-3, (1e-13 if X1 < 20 else 1e-10), 1e-1
     for lname, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", "NA64", "C3"),
                           ("NA62_CortinaGil2019nuo", "NA62", "C2")):
         m, e = load(lname)
@@ -197,9 +198,12 @@ def plot(xs, name, X1):
                     yerr=[(np.sqrt(REF[:2, 3] * REF[:2, 4]) - REF[:2, 3]) * CW, (REF[:2, 4] - np.sqrt(REF[:2, 3] * REF[:2, 4])) * CW],
                     fmt="none", ecolor="C1", elinewidth=2.2, capsize=4, label="micrOMEGAs band (Fig. 3)")
     ax.plot(MG * xs, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
-    fi = np.where(abs(rows[:, 0] - MZ0) < 8, np.nan, rows[:, 2])     # A'-Z mixing formula fails near M_Z
-    ax.plot(rows[:, 0] * xs, fi, "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
-    ax.text(0.01 * xs, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
+    if X1 < 20:
+        fi = np.where(abs(rows[:, 0] - MZ0) < 8, np.nan, rows[:, 2])     # A'-Z mixing formula fails near M_Z
+        ax.plot(rows[:, 0] * xs, fi, "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
+        ax.text(0.01 * xs, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
+    else:
+        ax.text(0.04 * xs, 2.5e-10, r"$\epsilon<\epsilon_{\min}$: not thermalized", fontsize=10, color="0.3", ha="center")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(X0 * xs, X1 * xs)
@@ -213,7 +217,7 @@ def plot(xs, name, X1):
         ax.set_xlabel(r"$M_A$ (GeV),  $M_B=1.5\,M_A$")
         top = ax.secondary_xaxis("top", functions=(lambda x: 4 * x, lambda x: x / 4))
         top.set_xlabel(r"$M_{A'}=4\,M_A$ (GeV)")
-    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22), fontsize=10)
+    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22 if X1 < 20 else 0.0), fontsize=10)
     fig.tight_layout()
     fig.savefig(f"{out}/{name}.pdf")
 
