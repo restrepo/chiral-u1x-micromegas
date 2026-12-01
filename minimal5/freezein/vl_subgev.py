@@ -1,5 +1,5 @@
 """Minimal vector-like model (Q_V = 9/2) in the (M_chi, eps_DP) plane with M_chi = 2 M_A': the analogue of
-subgev.pdf (Fig. 8 of the draft), from M_A' = 1 MeV to 2 TeV; x-axis M_chi, M_A' on top.
+subgev.pdf (Fig. 8 of the draft), from M_chi = 2 MeV to 500 GeV (M_A' = 1 MeV to 250 GeV); x-axis M_chi, M_A' on top.
 
 Usage: python vl_subgev.py DHS.thg darkcast_visible OUT_DIR
 Lines of the model (eps_DP = c_W sin(eps)):
@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 from decoupling import T_dec
 from ddlimits import ISO, PX_M, lz
 
-CW, MN, X1 = 0.8815, 0.938, 2000.0
+CW, MN, X1 = 0.8815, 0.938, 250.0          # X1: right edge in M_A' (M_chi = 500 GeV)
 XS = 2.0                           # x-axis M_chi = XS M_A'
 # relic line on M_chi = 2 M_A': M_chi, g_D (Q_V = 9/2)
 GREL = np.array([[20, 0.02146], [60, 0.03163], [1000, 0.1126]])
@@ -60,7 +60,7 @@ T0 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG
 EMIN = np.array([EG[np.isfinite(T0[:, j])].min() for j in range(len(MG))])
 MCD = np.logspace(np.log10(PX_M[0]), np.log10(2 * X1), 120)                 # M_chi with a direct-detection limit
 EDD = CW * eps_dd(MCD)
-for M in (1.0, 10.0, 30.0, 100.0, 500.0, 1000.0):
+for M in (1.0, 10.0, 30.0, 100.0, 250.0):
     j = np.argmin(abs(MG - M))
     print(f"M_A'={MG[j]:.3g}: M_chi={2 * MG[j]:.3g}, g_D={gx_relic(2 * MG[j]):.4f}, "
           f"eps_DP {EMIN[j]:.2e} - {CW * eps_dd(2 * MG[j]):.2e}")
@@ -93,7 +93,7 @@ for (cf, ce), names in GROUPS:          # opaque fills, then the edges, so that 
             ax.plot(XS * d[:, 0], d[:, 2], color=ce, lw=0.6, zorder=1.2)
 ax.text(XS * 0.012, 1e-7, "beam dumps", color="#238b45", ha="center", fontsize=13.5, zorder=3)
 ax.text(XS * 0.3, 1.2e-2, "BaBar, LHCb, NA48/2, KLOE", color="#2171b5", ha="center", fontsize=12, zorder=3)
-ax.text(XS * 300, 4e-2, "EW precision", color="#a6611a", ha="center", fontsize=12, zorder=3)
+ax.text(XS * 45, 4e-2, "EW precision", color="#a6611a", ha="center", fontsize=12, zorder=3)
 # CMB: the thermal relic (eps > eps_min) annihilates into A'A' -> SM today
 jp = MG <= M_PLANCK
 ax.fill_between(XS * MG[jp], EMIN[jp], Y1, color="0.75", lw=0, zorder=0)
@@ -103,7 +103,7 @@ ax.text(XS * 2.9, 1e-6, "thermal,\nexcluded:\nPlanck\nCMB", ha="center", va="cen
 ax.text(XS * M_DWARF * 1.15, 2e-5, "dwarfs", rotation=90, fontsize=12, color="0.3", va="bottom", zorder=3)
 ax.fill_between(XS * MCD / 2, EDD, Y1, color="C4", alpha=0.25, lw=0, zorder=2)
 ax.plot(XS * MCD / 2, EDD, color="C4", lw=1.2, zorder=2)
-ax.text(XS * 150, 2.5 * CW * eps_dd(300.0), "LZ", color="C4", ha="center", fontsize=15)
+ax.text(XS * 100, 2.5 * CW * eps_dd(200.0), "LZ", color="C4", ha="center", fontsize=15)
 ax.plot(XS * MG, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
 ax.text(XS * 0.04, 1.3e-10, r"$\epsilon<\epsilon_{\min}$:" + "\nnot thermalized", fontsize=13.5, color="0.3", ha="center", va="bottom")
 ax.set_xscale("log")
