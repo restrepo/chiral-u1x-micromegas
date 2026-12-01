@@ -9,8 +9,7 @@ Lines of the model (eps_DP = c_W sin(eps)):
     yield integrated with the g*(T) of DHS.thg; Gamma(A' -> SM) = dark-photon width with
     R(s) from the pion form factor below 1 GeV, and the width with A'-Z mixing above 11 GeV (within 6% of
     micrOMEGAs at 50 GeV and 10% at 500 GeV); BRs to Psi_A, Psi_B from fi50.txt at M_A = M_A'/4;
-  - thermal scenario excluded by Delta N_eff > 0.107 (CMB + BAO + BBN, 95% CL; light gray) and by the most
-    conservative bound, Delta N_eff > 0.21 (sensitivity of P-ACT-LB, CMB alone; dark gray): Delta N_eff =
+  - thermal scenario excluded by Delta N_eff > 0.107 (CMB + BAO + BBN, 95% CL; gray): Delta N_eff =
     (10.75/g*s(T_dec))^(4/3) with T_dec from inverse decays and off-shell scattering (cosmology/decoupling.py)
     at the relic g_X of the line M_A' = 4 M_A, times the heating of nu_D by Psi_A, Psi_B and A' still
     relativistic at T_dec, (g*s,DS(T_dec)/(7/4))^(4/3) (cosmology/dsheat.py).  The relic g_X is interpolated
@@ -157,11 +156,13 @@ for MA in (2.5, 7.5, 10, 30, 100):
     print(f"M_A={MA:g} (M_A'={MG[j]:.3g}): g_X={gx_relic(MA):.4f}, eps_DP {EMIN[j]:.2e}-{CW * eps_dd(MA):.2e}, "
           f"DN on the band {DN[ok, j].min() if ok.any() else np.nan:.3f}-{DN[ok, j].max() if ok.any() else np.nan:.3f}, "
           f"allowed by 0.107: {(DN[ok, j] < 0.107).mean() if ok.any() else 0:.2f}")
-for M in (0.1, 0.5, 0.7, 1.0, 1.2, 3.0, 5.0, 7.0):
+# minimum of Delta N_eff over the thermal band (eps_min to the direct-detection edge where it exists)
+band = (EG[:, None] >= EMIN[None, :]) & ((MG[None, :] / 4 < 2) | (EG[:, None] <= CW * eps_dd(np.maximum(MG / 4, 2))[None, :]))
+DNMIN = np.where(band, DN, np.inf).min(axis=0)
+for M in (0.1, 0.3, 1.0, 2.0, 3.0, 4.0, 6.0, 10.0):
     j = np.argmin(abs(MG - M))
-    ex, ex2 = EG[(DN[:, j] > 0.107)], EG[(DN[:, j] > 0.21)]
-    print(f"M_A'={MG[j]:.3g}: eps_DP,min(T_dec)={EMIN[j]:.2e}, DN at eps_min={DN[EG == EMIN[j], j][0]:.3f}, "
-          f"excluded above eps_DP={ex.min() if len(ex) else np.nan:.2e} (0.107), {ex2.min() if len(ex2) else np.nan:.2e} (0.21)")
+    print(f"M_A'={MG[j]:.3g}: min DN over the band = {DNMIN[j]:.3f}")
+print(f"min DN < 0.107 from M_A' = {MG[np.argmax(DNMIN < 0.107)]:.3g} GeV, < 0.21 from {MG[np.argmax(DNMIN < 0.21)]:.3g} GeV")
 
 
 def load(name):
@@ -183,13 +184,9 @@ def plot(xs, name, X1):
         ax.plot(m * xs, e, color=c, lw=1.2)
         i = len(m) // 2 if lname != "BaBar_Lees2017lec" else np.argmin(abs(m - 3))
         ax.text(m[i] * xs, e[i] * 2.5, lab, color=c, ha="center", fontsize=11)
-    ax.contourf(MG * xs, EG, DN, levels=[0.107, 0.21, 1e3], colors=["0.85", "0.68"], zorder=0)
-    ax.contour(MG * xs, EG, DN, levels=[0.107], colors="0.35", linewidths=1.0, zorder=0)
-    ax.contour(MG * xs, EG, DN, levels=[0.21], colors="0.2", linewidths=1.0, linestyles="-.", zorder=0)
-    ax.text(0.035 * xs, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.21$", ha="center", fontsize=10, color="0.15")
-    xy, xyt = ((7.2, 1e-3), (3.2, 2.5e-7)) if X1 < 20 else ((80, 2.5e-7), (2.0, 1e-6))
-    ax.annotate(r"$\Delta N_{\rm eff}>0.107$", xy=(xy[0] * xs, xy[1]), xytext=(xyt[0] * xs, xyt[1]), fontsize=8, color="0.3",
-                ha="center", arrowprops=dict(arrowstyle="->", color="0.4", lw=0.7))
+    ax.contourf(MG * xs, EG, DN, levels=[0.107, 1e3], colors=["0.75"], zorder=0)
+    ax.contour(MG * xs, EG, DN, levels=[0.107], colors="0.3", linewidths=1.0, zorder=0)
+    ax.text(0.035 * xs, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.107$", ha="center", fontsize=10, color="0.15")
     ax.fill_between(4 * MAD * xs, EDD, Y1, color="C4", alpha=0.25, lw=0)
     ax.plot(4 * MAD * xs, EDD, color="C4", lw=1.2)
     if X1 > 20:
