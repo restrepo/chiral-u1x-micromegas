@@ -186,7 +186,9 @@ axR[0].fill_between([], [], color="0.88", label=r"$\Delta N_{\rm eff}>0.107$ at 
 axR[0].fill_between([], [], color="0.7", label=r"$\Delta N_{\rm eff}>0.107$ for every $\epsilon$")
 for ax in axR:
     ax.set_ylim(-4, -0.5)
+    ax.set_xscale("log")
     ax.set_xlim(2, 100)
+    ax.set_xticks([2, 3, 5, 10, 20, 30, 50, 100], ["2", "3", "5", "10", "20", "30", "50", "100"])
 figR.legend(*axR[0].get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02))
 np.savetxt(f"{out_dir}/relic_xi.txt", np.array(xi_rows), fmt="%.4g", header="MZp r MA log10gX(xi, eps=1e-6)")
 axB[0].legend(frameon=False, fontsize=9)
