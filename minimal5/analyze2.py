@@ -145,24 +145,37 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
         np.savez(cache, gl=gl, T=T1map)
     MB = p[0, 1]
     DNmap = dneff(T1map) * heating(T1map, MA, MB, MZgrid[None, :])
+    # no contours in the non-thermalized region (eps < eps_min): only the gray band shows there
+    below = EPS[:, None] < emin[None, :]
+    DNmap = np.where(below, np.nan, DNmap)
+    T1plot = np.where(below, np.nan, T1map)
     a_ = ax[k]
     lev = [0.06, 0.065, 0.07, 0.075, 0.08, 0.09, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5]
     cs = a_.contourf(MZgrid, EPS, DNmap, levels=lev, cmap="viridis",
                      norm=matplotlib.colors.BoundaryNorm(lev, 256), extend="max")
     cl = a_.contour(MZgrid, EPS, DNmap, levels=[0.07, 0.08], colors="w", linewidths=0.8)
-    a_.clabel(cl, fmt="%.2f", fontsize=12)
+    # one label per white line, at a fixed height of each panel, clear of the other labels
+    pos = []
+    for segs in cl.allsegs:
+        v = max(segs, key=len, default=np.empty((0, 2)))
+        if len(v):
+            pos.append(tuple(v[np.argmin(abs(np.log(v[:, 1] / {10: 3e-6, 30: 1e-6, 100: 1e-6}[MA])))]))
+    a_.clabel(cl, fmt="%.2f", fontsize=12, manual=pos, inline=False)
     cb = a_.contour(MZgrid, EPS, DNmap, levels=[0.107], colors="k", linewidths=1.5)
     # labels drawn on top of the lines (inline=False): the inline cut fails on log axes
-    a_.fill_between(MZgrid, 1e-9, emin, color="0.85")
-    a_.plot(MZgrid, emin, "k--", lw=1)
+    a_.fill_between(MZgrid, 1e-9, emin, color="0.85", lw=0, zorder=2.5)
+    a_.plot(MZgrid, emin, "k--", lw=1, zorder=2.6)
     a_.fill_between(line[:, 1], line[:, 4], 1e-2, color="w", alpha=0.6, lw=0)
     a_.plot(line[:, 1], line[:, 4], "C3", lw=1.5)
     # freeze-out after T1 (dark sector already decoupled): T1 > M_A/20
-    ct = a_.contour(MZgrid, EPS, T1map, levels=[MA / 20], colors="C1", linewidths=1.8, linestyles=":")
-    for c, txt, col, x0 in ((cb, "0.107", "k", 60), (ct, r"$T_{\rm dec}=m_1/20$", "C1", {10: 5, 30: 30}.get(MA, 70))):
+    ct = a_.contour(MZgrid, EPS, T1plot, levels=[MA / 20], colors="C1", linewidths=1.8, linestyles=":")
+    for c, txt, col, x0 in ((cb, "0.107", "k", 60), (ct, r"$T_{\rm dec}=m_1/20$", "C1", {10: 20, 30: 30}.get(MA, 60))):
         v = max(c.allsegs[0], key=len)
         i = np.argmin(abs(np.log(v[:, 0] / x0)))
-        a_.text(*v[i], txt, color=col, fontsize=12, ha="center", va="top" if col == "C1" else "bottom",
+        ha, va = "center", "top" if col == "C1" else "bottom"
+        if col == "C1" and MA == 100:      # steep line at the right edge: label to its left, above the 0.07 label
+            i, ha, va = np.argmin(abs(np.log(v[:, 1] / 3e-6))), "right", "bottom"
+        a_.text(*v[i], txt, color=col, fontsize=12, ha=ha, va=va,
                 bbox=dict(fc="w", ec="none", alpha=0.7, pad=0.5))
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-2)
