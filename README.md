@@ -135,7 +135,7 @@ cp /tmp/figs/minimal5_*.pdf ../dark_radiation/figures/
 
 It needs Python 3 with `numpy`, `scipy` and `matplotlib` (`PY=/path/to/python` selects the interpreter), and the micrOMEGAs table of $g_{*}(T)$ and $h_{*}(T)$, `Data/hgEff/DHS.thg`. The draft figures were made with matplotlib 3.10.1 and 3.11.2; both give the same curves, and the rebuilt files differ from the draft's only by sub-percent layout shifts.
 
-Notation: the draft and the figure labels call the two Dirac dark-matter fermions $\Psi_{1}$ (charges $2$, $-7$) and $\Psi_{2}$ ($4$, $-9$), with masses $m_{1}$ and $m_{2}$; the code keeps the older names `MA`, `MB` (and the CalcHEP parameters `MAd`, `MBd`), as it keeps `Zp` for the dark photon $A'$ and `nX` for $\nu_D$.
+Notation: the draft and the figure labels call the two Dirac dark-matter fermions $\Psi_{1}$ (charges $2$, $-7$) and $\Psi_{2}$ ($4$, $-9$), with masses $m_{1}$ and $m_{2}$; the code keeps the older names `MA`, `MB` (and the CalcHEP parameters `MAd`, `MBd`), as it keeps `Zp` for the dark photon $A'$, `nX` for $\nu_D$, and `gX` for the gauge coupling, which the draft and the labels write $g_{D}$ of $U(1)_{D}$.
 
 | figure | script | stored input |
 |---|---|---|

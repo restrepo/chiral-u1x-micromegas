@@ -96,7 +96,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.set_xlabel(r"$M_{A'}$ (GeV)")
 ax[0].set_ylabel(r"$\epsilon$")
 ax[0].legend(frameon=False, fontsize=9, loc="upper left")
-fig.colorbar(cs, ax=ax, label=r"shift of $g_X$ on the relic line (%)", pad=0.01)
+fig.colorbar(cs, ax=ax, label=r"shift of $g_D$ on the relic line (%)", pad=0.01)
 fig.savefig(f"{out_dir}/plane_xi.pdf", bbox_inches="tight")
 np.savetxt(f"{out_dir}/plane_xi.txt", np.array(rows), fmt="%.4g",
            header="MA MZp eps T1 xiA xiB gX(xi) gX(xi=1) fA R_LZ allowed")

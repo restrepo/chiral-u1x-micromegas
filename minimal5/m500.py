@@ -134,7 +134,7 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
     ax.set_xlim(20, 2000)
     ax.set_ylim(-2.5, 0.5 if tag == "vl" else 0)
     ax.set_xlabel(f"{xl} (GeV)")
-    ax.set_ylabel(r"$\log_{10} g_X$")
+    ax.set_ylabel(r"$\log_{10} g_D$")
     ems = []
     print(f"== {name}")
     for M, lg in relic(mu, gu, OM):

@@ -208,7 +208,7 @@ for k, MZ in enumerate(np.unique(sc[:, 3])):
     ax[1, k].set_yscale("log")
     ax[1, k].set_xscale("log")
     ax[1, k].set_xlabel(r"$m_1$ (GeV)")
-ax[0, 0].set_ylabel(r"$\log_{10} g_X$ (relic)")
+ax[0, 0].set_ylabel(r"$\log_{10} g_D$ (relic)")
 ax[1, 0].set_ylabel(r"LZ bound on $|\sin\theta|$")
 ax[0, 0].plot([], [], "k--", lw=1, label=r"LZ, $\epsilon=10^{-6}$")
 ax[0, 0].legend(frameon=False, fontsize=9)

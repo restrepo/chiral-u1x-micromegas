@@ -77,7 +77,7 @@ ax.set_xlabel(r"$m_1$ (GeV)")
 ax.set_ylabel(r"$\epsilon$")
 ax.legend(frameon=False, loc="center right")
 m, e = f"{rows[:, 2].max():.1e}".split("e")
-ax.text(0.03, 0.04, rf"$\Delta N_{{\rm eff}}\leq {m}\times10^{{{int(e)}}}$, $g_X\lesssim 3\times10^{{-5}}$",
+ax.text(0.03, 0.04, rf"$\Delta N_{{\rm eff}}\leq {m}\times10^{{{int(e)}}}$, $g_D\lesssim 3\times10^{{-5}}$",
         transform=ax.transAxes, ha="left", va="bottom", fontsize=10, bbox=dict(fc="w", ec="0.7"))
 ax.set_title(rf"chiral, $m_2=1.5\,m_1$: $M_{{A'}}={d[0, 3]:.0f}\,$GeV", fontsize=12)
 fig.tight_layout()

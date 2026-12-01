@@ -176,7 +176,7 @@ for k, M in enumerate((10, 30)):
     for ax in (axR[k], axB[k]):
         ax.set_xlabel(r"$m_1$ (GeV)")
     axB[k].set_xscale("log"); axB[k].set_yscale("log")
-axR[0].set_ylabel(r"$\log_{10}(g_X)$")
+axR[0].set_ylabel(r"$\log_{10}(g_D)$")
 axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
 axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_1)$ (pb)")

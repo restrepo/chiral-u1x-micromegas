@@ -91,9 +91,9 @@ el = l[:, 4] * np.sqrt(0.12 / (OA + OB))
 
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.4, 4.6))
-ax.plot(l[:, 0], el, "k", lw=1.8, label=r"$f\bar f\to A'\to\Psi\bar\Psi$, $g_X\lesssim 10^{-4}$" if MZ < 100 else r"$f\bar f\to A'\to\Psi\bar\Psi$")
+ax.plot(l[:, 0], el, "k", lw=1.8, label=r"$f\bar f\to A'\to\Psi\bar\Psi$, $g_D\lesssim 10^{-4}$" if MZ < 100 else r"$f\bar f\to A'\to\Psi\bar\Psi$")
 ax.fill_between(rows[:, 0], rows[:, 3], rows[:, 4], where=rows[:, 4] > rows[:, 3], color="C0", alpha=0.35, lw=0,
-                label=r"$f\bar f\to Z^*/A^{\prime *}\to\Psi\bar\Psi$, $\epsilon g_X$ fixed")
+                label=r"$f\bar f\to Z^*/A^{\prime *}\to\Psi\bar\Psi$, $\epsilon g_D$ fixed")
 ax.plot(rows[:, 0], rows[:, 3], color="C0", lw=1)
 ax.plot(rows[:, 0], rows[:, 4], color="C0", lw=1)
 ax.axhline(emin, color="0.4", ls="--", lw=1.2, label=r"$\epsilon_{\min}$ (thermalization)")
