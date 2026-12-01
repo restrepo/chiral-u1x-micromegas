@@ -1,9 +1,9 @@
 """Light dark matter of the chiral model in the (M_A', eps_DP) plane, with M_A = M_A'/4, M_B = 1.5 M_A,
-from M_A' = 1 MeV to 400 GeV (M_A up to 100 GeV).
+from M_A' = 1 MeV to M_TOP = 2 TeV (M_A up to 500 GeV); subgev_MA.pdf up to M_A = 100 GeV.
 
 Usage: python subgev.py DHS.thg darkcast OUT_DIR [M_TOP]
-With M_TOP (GeV) above 400, also writes subgev_<M_TOP/4>.pdf, the x-axis M_A' up to M_TOP, using in addition the
-micrOMEGAs relic line of Fig. 7 at (M_A, M_A') = (125, 500) GeV (m500/relic_lines.txt) for g_X and the edge.
+M_TOP (GeV, default 2000) is the right edge of subgev.pdf; above 400 it also uses the micrOMEGAs relic line of
+Fig. 7 at (M_A, M_A') = (125, 500) GeV (m500/relic_lines.txt) for g_X and the direct-detection edge.
 Lines of the model (eps_DP = c_W sin(eps)):
   - eps_min: lowest eps for which inverse decays reach Gamma_ID > H (cosmology/decoupling.py), close to
     1.8e-8 sqrt(M_A'/GeV) of Appendix C (written to subgev_line.txt);
@@ -23,7 +23,7 @@ Lines of the model (eps_DP = c_W sin(eps)):
   - micrOMEGAs bands eps_min-eps_max of Figs. 3 and 4 of the draft at those points, for comparison.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
-Writes subgev_line.txt (the freeze-in line, Eq. FI-subgev of the draft), subgev.pdf (x-axis M_A' up to 100 GeV)
+Writes subgev_line.txt (the freeze-in line, Eq. FI-subgev of the draft), subgev.pdf (x-axis M_A' up to M_TOP, with the micrOMEGAs bands at M_A' = 10 and 30 GeV)
 and subgev_MA.pdf (x-axis m_1 up to 100 GeV); both show the thermal scenario only, with no freeze-in line.
 """
 import sys
@@ -36,7 +36,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 thg, lim, out = sys.argv[1:4]
-MTOP = float(sys.argv[4]) if len(sys.argv) > 4 else 400.0
+MTOP = float(sys.argv[4]) if len(sys.argv) > 4 else 2000.0      # right edge of subgev.pdf in M_A' (m_1 = 500 GeV)
 t = np.loadtxt(thg)
 t = t[t[:, 0] > 0][::-1]
 hs = lambda T: np.interp(np.log(T), np.log(t[:, 0]), t[:, 1])
@@ -146,7 +146,8 @@ def eps_dd(MA):
     return np.sqrt(K / dd_sum(MA, 4 * MA, gx_relic(MA)))
 
 
-MG, EG = np.logspace(-3, np.log10(max(400, MTOP)), 130 + int(30 * np.log10(max(1, MTOP / 400)))), np.logspace(-10, -1, 120)     # eps_DP grid
+MG = np.logspace(-3, np.log10(max(400, MTOP)), int(40 * (3 + np.log10(max(400, MTOP)))) + 1)      # M_A', 40 per decade
+EG = np.logspace(-10, -1, 120)                                                      # eps_DP grid
 T1 = np.array([[T_dec(M, e / CW, gx_relic(M / 4)) for M in MG] for e in EG])
 T0 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG])
 T1[~np.isfinite(T0)] = np.nan              # thermalization by inverse decays (eps > eps_min)
@@ -157,7 +158,7 @@ EMIN = np.array([EG[np.isfinite(T1[:, j])].min() for j in range(len(MG))])
 MAD = np.logspace(np.log10(2.0), np.log10(max(100, MTOP / 4)), 80)
 EDD = CW * eps_dd(MAD)
 print("check g_X:", [f"{gx_relic(m):.4f}" for m in REF[:, 0]], "K/K_mean:", np.round(KDD / KDD.mean(), 2))
-for MA in (2.5, 7.5, 10, 30, 100) + ((125, 250, 500, 1000) if MTOP > 400 else ()):
+for MA in [m for m in (2.5, 7.5, 10, 30, 100, 125, 250, 500, 1000) if m <= MTOP / 4]:
     j = np.argmin(abs(MG - 4 * MA))
     ok = (EG >= EMIN[j]) & (EG <= CW * eps_dd(MA))
     print(f"M_A={MA:g} (M_A'={MG[j]:.3g}): g_X={gx_relic(MA):.4f}, eps_DP {EMIN[j]:.2e}-{CW * eps_dd(MA):.2e}, "
@@ -230,7 +231,5 @@ def plot(xs, name, X1, fi=None, bars=False):
     fig.savefig(f"{out}/{name}.pdf")
 
 
-plot(1, "subgev", 100)
+plot(1, "subgev", MTOP, bars=True)
 plot(0.25, "subgev_MA", 400)
-if MTOP > 400:
-    plot(1, f"subgev_{MTOP / 4:g}", MTOP)
