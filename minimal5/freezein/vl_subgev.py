@@ -64,7 +64,7 @@ for M in (1.0, 10.0, 30.0, 100.0, 500.0, 1000.0):
     print(f"M_A'={MG[j]:.3g}: M_chi={2 * MG[j]:.3g}, g_D={gx_relic(2 * MG[j]):.4f}, "
           f"eps_DP {EMIN[j]:.2e} - {CW * eps_dd(2 * MG[j]):.2e}")
 
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.6, 5))
 X0, Y0, Y1 = 1e-3, 1e-10, 1e-1
 
@@ -90,21 +90,21 @@ for (cf, ce), names in GROUPS:          # opaque fills, then the edges, so that 
         ax.plot(d[:, 0], d[:, 1], color=ce, lw=0.6, zorder=1.2)
         if d.shape[1] > 2:
             ax.plot(d[:, 0], d[:, 2], color=ce, lw=0.6, zorder=1.2)
-ax.text(0.012, 1e-7, "beam dumps", color="#238b45", ha="center", fontsize=10, zorder=3)
-ax.text(0.3, 1.2e-2, "BaBar, LHCb, NA48/2, KLOE", color="#2171b5", ha="center", fontsize=9, zorder=3)
-ax.text(300, 4e-2, "EW precision", color="#a6611a", ha="center", fontsize=9, zorder=3)
+ax.text(0.012, 1e-7, "beam dumps", color="#238b45", ha="center", fontsize=13.5, zorder=3)
+ax.text(0.3, 1.2e-2, "BaBar, LHCb, NA48/2, KLOE", color="#2171b5", ha="center", fontsize=12, zorder=3)
+ax.text(300, 4e-2, "EW precision", color="#a6611a", ha="center", fontsize=12, zorder=3)
 # CMB: the thermal relic (eps > eps_min) annihilates into A'A' -> SM today
 jp = MG <= M_PLANCK
 ax.fill_between(MG[jp], EMIN[jp], Y1, color="0.75", lw=0, zorder=0)
 ax.axvline(M_PLANCK, ymin=0, ymax=1, color="0.3", lw=1.0, zorder=0.5)
 ax.axvline(M_DWARF, color="0.3", lw=1.0, ls="-.", zorder=0.5)
-ax.text(0.03, 3e-6, "thermal, excluded:\nPlanck CMB", ha="center", fontsize=10, color="0.15", zorder=3)
-ax.text(M_DWARF * 1.15, 3e-9, "dwarfs", rotation=90, fontsize=9, color="0.3")
+ax.text(2.9, 1e-6, "thermal,\nexcluded:\nPlanck\nCMB", ha="center", va="center", fontsize=12, color="0.15", zorder=3)
+ax.text(M_DWARF * 1.15, 2e-5, "dwarfs", rotation=90, fontsize=12, color="0.3", va="bottom", zorder=3)
 ax.fill_between(MCD / 2, EDD, Y1, color="C4", alpha=0.25, lw=0, zorder=2)
 ax.plot(MCD / 2, EDD, color="C4", lw=1.2, zorder=2)
-ax.text(150, 2.5 * CW * eps_dd(300.0), "LZ", color="C4", ha="center", fontsize=11)
+ax.text(150, 2.5 * CW * eps_dd(300.0), "LZ", color="C4", ha="center", fontsize=15)
 ax.plot(MG, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
-ax.text(0.04, 2.5e-10, r"$\epsilon<\epsilon_{\min}$: not thermalized", fontsize=10, color="0.3", ha="center")
+ax.text(0.04, 2.5e-10, r"$\epsilon<\epsilon_{\min}$:" + "\nnot thermalized", fontsize=13.5, color="0.3", ha="center")
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlim(X0, X1)
@@ -113,6 +113,6 @@ ax.set_ylabel(r"$\epsilon_{\rm DP}=c_W\sin\epsilon$")
 ax.set_xlabel(r"$M_{A'}$ (GeV)")
 top = ax.secondary_xaxis("top", functions=(lambda x: 2 * x, lambda x: x / 2))
 top.set_xlabel(r"$M_\chi=2\,M_{A'}$ (GeV)")
-ax.legend(frameon=False, loc="lower right", fontsize=10)
+ax.legend(frameon=False, loc="lower right", fontsize=13.5)
 fig.tight_layout()
 fig.savefig(f"{out}/vl_subgev.pdf")
