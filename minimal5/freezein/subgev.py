@@ -1,4 +1,5 @@
-"""Sub-GeV dark matter of the chiral model in the (M_A', eps_DP) plane, with M_A = M_A'/4, M_B = 1.5 M_A.
+"""Light dark matter of the chiral model in the (M_A', eps_DP) plane, with M_A = M_A'/4, M_B = 1.5 M_A,
+from M_A' = 1 MeV to 400 GeV (M_A up to 100 GeV).
 
 Usage: python subgev.py DHS.thg darkcast OUT_DIR
 Lines of the model (eps_DP = c_W sin(eps)):
@@ -6,15 +7,22 @@ Lines of the model (eps_DP = c_W sin(eps)):
     1.8e-8 sqrt(M_A'/GeV) of Appendix C (written to subgev_line.txt);
   - freeze-in, Omega_A + Omega_B = 0.12: on-shell A' made by inverse decays (Hall et al. 0911.1120),
     yield integrated with the g*(T) of DHS.thg; Gamma(A' -> SM) = dark-photon width with
-    R(s) from the pion form factor below 1 GeV; BRs to Psi_A, Psi_B from fi50.txt at M_A = M_A'/4;
+    R(s) from the pion form factor below 1 GeV, and the width with A'-Z mixing above 11 GeV (within 6% of
+    micrOMEGAs at 50 GeV and 10% at 500 GeV); BRs to Psi_A, Psi_B from fi50.txt at M_A = M_A'/4;
   - thermal scenario excluded by Delta N_eff > 0.107 (CMB + BAO + BBN, 95% CL; light gray) and by the most
-    conservative bound, Delta N_eff > 0.21 (sensitivity of P-ACT-LB, CMB alone; dark gray): Delta N_eff = (10.75/g*s(T_1))^(4/3) with T_1 from
-    inverse decays alone (cosmology/decoupling.py, scattering=False), times the heating of nu_D by Psi_A, Psi_B
-    and A' still relativistic at T_1, (g*s,DS(T_1)/(7/4))^(4/3) (cosmology/dsheat.py); off-shell scattering would
-    lower T_1 and raise it further.
+    conservative bound, Delta N_eff > 0.21 (sensitivity of P-ACT-LB, CMB alone; dark gray): Delta N_eff =
+    (10.75/g*s(T_dec))^(4/3) with T_dec from inverse decays and off-shell scattering (cosmology/decoupling.py)
+    at the relic g_X of the line M_A' = 4 M_A, times the heating of nu_D by Psi_A, Psi_B and A' still
+    relativistic at T_dec, (g*s,DS(T_dec)/(7/4))^(4/3) (cosmology/dsheat.py).  The relic g_X is interpolated
+    between the micrOMEGAs relic lines at (M_A, M_A') = (2.6, 10), (7.4, 30), (10, 39.8) GeV (results/band.txt,
+    results2/plane.txt) and scaled as sqrt(M_A) outside (sigma v ~ g_X^4 M_A^2/M_A'^4 at fixed M_A'/M_A);
+  - direct detection (LZ, XENONnT, PandaX-4T; ddlimits.py): eps_max^2 = K / [g_X^2/M_A'^4 (f_A mu_A^2/sigma(M_A)
+    + f_B mu_B^2/sigma(M_B))], with f_A = 0.95 and K interpolated between the micrOMEGAs edges at the same
+    points and at (30, 100) GeV (it varies by 50%, so eps_max is good to about 25%);
+  - micrOMEGAs bands eps_min-eps_max of Figs. 3 and 4 of the draft at those points, for comparison.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
-Writes subgev_line.txt, subgev.pdf (x-axis M_A') and subgev_MA.pdf (x-axis M_A).
+Writes subgev_line.txt, subgev.pdf (x-axis M_A' up to 10 GeV) and subgev_MA.pdf (x-axis M_A up to 100 GeV).
 """
 import sys
 import numpy as np
@@ -48,8 +56,24 @@ def R(M):
     return 2.0 + (4 / 3 if M > 3.73 else 0) + (1 / 3 if M > 10.6 else 0)
 
 
+SW2, MZ0 = 1 - CW**2, 91.1876
+FERMIONS = ((1, 0, 0.5, 0), (1, 0, 0.5, 0), (1, 0, 0.5, 0), (1, -1, -0.5, 0.000511), (1, -1, -0.5, 0.10566),
+            (1, -1, -0.5, 1.777), (3, 2 / 3, 0.5, 0.0022), (3, -1 / 3, -0.5, 0.0047), (3, -1 / 3, -0.5, 0.095),
+            (3, 2 / 3, 0.5, 1.27), (3, -1 / 3, -0.5, 4.18), (3, 2 / 3, 0.5, 172.7))   # (N_c, Q, T_3, mass)
+
+
 def width_SM(M, epsDP):
-    """Gamma(A' -> SM) of a dark photon, M << M_Z."""
+    """Gamma(A' -> SM): dark photon below 11 GeV, with the A'-Z mixing of the couplings above."""
+    if M > 11:
+        r, tot = M**2 / (MZ0**2 - M**2), 0.0
+        for nc, Q, T3, m in FERMIONS:
+            if 2 * m >= M:
+                continue
+            cl, cr = Q + r * (T3 - SW2 * Q) / CW**2, Q - r * SW2 * Q / CW**2
+            x = m**2 / M**2
+            tot += nc * M / (12 * np.pi) * np.sqrt(1 - 4 * x) * ((cl + cr)**2 / 4 * (1 + 2 * x) + (cl - cr)**2 / 4 * (1 - 4 * x))
+        return 4 * np.pi * ALPHA * epsDP**2 * tot
+
     def ll(m):
         r = m**2 / M**2
         return 0 if r >= 0.25 else (1 + 2 * r) * np.sqrt(1 - 4 * r)
@@ -68,7 +92,7 @@ print(f"check 50 GeV: 2Y = {2 * yield_Zp(50, 8.41324e-23):.3e} (micrOMEGAs 1.021
 
 EPS0 = 1e-10
 rows = []
-for M in np.logspace(-3, 1, 120):
+for M in np.logspace(-3, np.log10(400), 160):
     MA = M / 4
     Y = yield_Zp(M, width_SM(M, EPS0))
     Om = 2.744e8 * 2 * Y * MA * (BR_A + 1.5 * BR_B)
@@ -76,20 +100,62 @@ for M in np.logspace(-3, 1, 120):
 rows = np.array(rows)
 np.savetxt(f"{out}/subgev_line.txt", rows, fmt="%.4e",
            header="MZp MA epsDP_FI epsDP_min   (M_A = M_A'/4, M_B = 1.5 M_A, eps_DP = c_W sin eps)")
-for M in (0.01, 0.1, 1.0, 10.0):
+for M in (0.01, 0.1, 1.0, 10.0, 40.0, 400.0):
     i = np.argmin(abs(rows[:, 0] - M))
     print(f"M_A'={rows[i, 0]:.3g} GeV  eps_DP,FI={rows[i, 2]:.2e}  eps_DP,min={rows[i, 3]:.2e}")
 
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cosmology"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "cosmology"))
+sys.path.insert(0, os.path.join(HERE, ".."))
 from decoupling import T_dec
 from dsheat import heating
-MG, EG = np.logspace(-3, 1, 90), np.logspace(-10, -1, 120)     # eps_DP grid
-T1 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG])
+from ddlimits import lz
+
+# micrOMEGAs relic lines at M_A' ~ 4 M_A, M_B = 1.5 M_A: M_A, M_A', g_X, eps_min, eps_max (results/band.txt,
+# results2/plane.txt; the last point has M_A'/M_A = 3.3 and only calibrates the direct-detection edge)
+REF = np.array([[2.596, 10, 0.0115, 5.648e-8, 8.704e-4], [7.368, 30, 0.01858, 9.782e-8, 1.293e-4],
+                [9.95, 39.81, 0.02069, np.nan, 8.605e-5], [30, 100, 0.02659, np.nan, 1.115e-4]])
+MN, FA = 0.939, 0.95
+
+
+def gx_relic(MA):
+    lg = np.interp(np.log(MA), np.log(REF[:3, 0]), np.log(REF[:3, 2]))
+    lg += 0.5 * (np.minimum(np.log(MA / REF[0, 0]), 0) + np.maximum(np.log(MA / REF[2, 0]), 0))
+    return np.exp(lg)
+
+
+def dd_sum(MA, MZ, gX):
+    mu = lambda m: MN * m / (MN + m)
+    return gX**2 / MZ**4 * (FA * mu(MA)**2 / lz(MA) + (1 - FA) * mu(1.5 * MA)**2 / lz(1.5 * MA))
+
+
+KDD = REF[:, 4]**2 * dd_sum(REF[:, 0], REF[:, 1], REF[:, 2])
+
+
+def eps_dd(MA):
+    """eps (not eps_DP) at the direct-detection edge on the line M_A' = 4 M_A."""
+    K = np.exp(np.interp(np.log(MA), np.log(REF[:, 0]), np.log(KDD)))
+    return np.sqrt(K / dd_sum(MA, 4 * MA, gx_relic(MA)))
+
+
+MG, EG = np.logspace(-3, np.log10(400), 130), np.logspace(-10, -1, 120)     # eps_DP grid
+T1 = np.array([[T_dec(M, e / CW, gx_relic(M / 4)) for M in MG] for e in EG])
+T0 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG])
+T1[~np.isfinite(T0)] = np.nan              # thermalization by inverse decays (eps > eps_min)
 DN = (10.75 / hs(np.where(np.isfinite(T1), T1, 1e3)))**(4 / 3)
 DN *= heating(np.where(np.isfinite(T1), T1, 1e3), MG[None, :] / 4, 1.5 * MG[None, :] / 4, MG[None, :])
 DN[~np.isfinite(T1)] = 0
 EMIN = np.array([EG[np.isfinite(T1[:, j])].min() for j in range(len(MG))])
+MAD = np.logspace(np.log10(2.0), 2, 80)
+EDD = CW * eps_dd(MAD)
+print("check g_X:", [f"{gx_relic(m):.4f}" for m in REF[:, 0]], "K/K_mean:", np.round(KDD / KDD.mean(), 2))
+for MA in (2.5, 7.5, 10, 30, 100):
+    j = np.argmin(abs(MG - 4 * MA))
+    ok = (EG >= EMIN[j]) & (EG <= CW * eps_dd(MA))
+    print(f"M_A={MA:g} (M_A'={MG[j]:.3g}): g_X={gx_relic(MA):.4f}, eps_DP {EMIN[j]:.2e}-{CW * eps_dd(MA):.2e}, "
+          f"DN on the band {DN[ok, j].min() if ok.any() else np.nan:.3f}-{DN[ok, j].max() if ok.any() else np.nan:.3f}, "
+          f"allowed by 0.107: {(DN[ok, j] < 0.107).mean() if ok.any() else 0:.2f}")
 for M in (0.1, 0.5, 0.7, 1.0, 1.2, 3.0, 5.0, 7.0):
     j = np.argmin(abs(MG - M))
     ex, ex2 = EG[(DN[:, j] > 0.107)], EG[(DN[:, j] > 0.21)]
@@ -105,10 +171,10 @@ def load(name):
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 
 
-def plot(xs, name):
-    """xs = 1: x-axis M_A' (M_A on top); xs = 1/4: x-axis M_A (M_A' on top)."""
+def plot(xs, name, X1):
+    """xs = 1: x-axis M_A' (M_A on top); xs = 1/4: x-axis M_A (M_A' on top); X1: right edge in M_A'."""
     fig, ax = plt.subplots(figsize=(6.6, 5))
-    X0, X1, Y0, Y1 = 1e-3, 10, 1e-13, 1e-1
+    X0, Y0, Y1 = 1e-3, 1e-13, 1e-1
     for lname, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", "NA64", "C3"),
                           ("NA62_CortinaGil2019nuo", "NA62", "C2")):
         m, e = load(lname)
@@ -120,10 +186,19 @@ def plot(xs, name):
     ax.contour(MG * xs, EG, DN, levels=[0.107], colors="0.35", linewidths=1.0, zorder=0)
     ax.contour(MG * xs, EG, DN, levels=[0.21], colors="0.2", linewidths=1.0, linestyles="-.", zorder=0)
     ax.text(0.035 * xs, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.21$", ha="center", fontsize=10, color="0.15")
-    ax.annotate(r"$\Delta N_{\rm eff}>0.107$", xy=(7.2 * xs, 1e-3), xytext=(3.2 * xs, 2.5e-7), fontsize=8, color="0.3",
+    xy, xyt = ((7.2, 1e-3), (3.2, 2.5e-7)) if X1 < 20 else ((80, 2.5e-7), (2.0, 1e-6))
+    ax.annotate(r"$\Delta N_{\rm eff}>0.107$", xy=(xy[0] * xs, xy[1]), xytext=(xyt[0] * xs, xyt[1]), fontsize=8, color="0.3",
                 ha="center", arrowprops=dict(arrowstyle="->", color="0.4", lw=0.7))
+    ax.fill_between(4 * MAD * xs, EDD, Y1, color="C4", alpha=0.25, lw=0)
+    ax.plot(4 * MAD * xs, EDD, color="C4", lw=1.2)
+    if X1 > 20:
+        ax.text(120 * xs, 2.5 * EDD[np.argmin(abs(MAD - 30))], "LZ", color="C4", ha="center", fontsize=11)
+        ax.errorbar(REF[:2, 1] * xs, np.sqrt(REF[:2, 3] * REF[:2, 4]) * CW,
+                    yerr=[(np.sqrt(REF[:2, 3] * REF[:2, 4]) - REF[:2, 3]) * CW, (REF[:2, 4] - np.sqrt(REF[:2, 3] * REF[:2, 4])) * CW],
+                    fmt="none", ecolor="C1", elinewidth=2.2, capsize=4, label="micrOMEGAs band (Fig. 3)")
     ax.plot(MG * xs, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
-    ax.plot(rows[:, 0] * xs, rows[:, 2], "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
+    fi = np.where(abs(rows[:, 0] - MZ0) < 8, np.nan, rows[:, 2])     # A'-Z mixing formula fails near M_Z
+    ax.plot(rows[:, 0] * xs, fi, "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
     ax.text(0.01 * xs, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -143,5 +218,5 @@ def plot(xs, name):
     fig.savefig(f"{out}/{name}.pdf")
 
 
-plot(1, "subgev")
-plot(0.25, "subgev_MA")
+plot(1, "subgev", 10)
+plot(0.25, "subgev_MA", 400)
