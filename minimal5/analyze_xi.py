@@ -85,9 +85,9 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
         e0.append((MZ, 1e-6 / np.sqrt(RZ0)))
     e0, e1 = np.array(e0), np.array(e1)
     a_ = ax[k]
-    cs = a_.contourf(MZs, EPS, 100 * (10**dlg - 1), levels=np.arange(-12, 0.5, 1), cmap="magma", extend="both")
+    cs = a_.contourf(MZs, EPS, 100 * (10**dlg - 1), levels=np.arange(-12, 12.5, 1), cmap="RdBu_r", extend="both")
     a_.plot(e0[:, 0], e0[:, 1], "C3--", lw=1.2, label=r"LZ edge, $\xi=1$")
-    a_.plot(e1[:, 0], e1[:, 1], "C3", lw=1.8, label=r"LZ edge, $\xi<1$")
+    a_.plot(e1[:, 0], e1[:, 1], "C3", lw=1.8, label=r"LZ edge, heated $\xi$")
     MZf = np.logspace(0, 2, 100)
     a_.plot(MZf, [eps_min(m) for m in MZf], "k--", lw=1)
     a_.set_xscale("log"); a_.set_yscale("log")
