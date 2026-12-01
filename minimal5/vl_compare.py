@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 out = sys.argv[1]
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 
 
 def relic_line(f):

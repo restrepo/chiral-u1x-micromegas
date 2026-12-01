@@ -114,7 +114,7 @@ def lz_ratios(row):
 
 a = np.vstack([np.array([list(map(float, l.split())) for l in open(f) if len(l.split()) == 20])
                for f in sorted(glob.glob(f"{scan_dir}/**/out*.txt", recursive=True))])
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 
 # ---------------- (M_A', eps) plane, sin(theta) = 0
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))

@@ -64,7 +64,7 @@ TAG = f"fi{d[0, 3]:.0f}"
 np.savetxt(f"{out}/{TAG}_line.txt", rows, fmt="%.4e",
            header=f"MA eps_FI dNeff gX_max fA BR_nu   (M_Z' = {d[0, 3]:.0f} GeV, M_B = 1.5 M_A)")
 
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6, 4.5))
 ax.plot(rows[:, 0], rows[:, 1], "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
 ax.axhline(emin, color="0.4", ls="--", lw=1.2, label=r"$\epsilon_{\min}$ (thermalization)")

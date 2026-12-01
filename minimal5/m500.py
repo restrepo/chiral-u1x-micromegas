@@ -102,7 +102,7 @@ models = [("chiral, $m_2=1.5\\,m_1$", c[:, 0], c[:, 2], c[:, 5], c[:, 8], Rc, r"
 
 emin = eps_min(MZ)
 print(f"eps_min = {emin:.3g}")
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
     fig, ax = plt.subplots(figsize=(6, 4.5))
     mu, gu, OM = grid(m, g, om)

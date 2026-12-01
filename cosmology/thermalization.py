@@ -47,7 +47,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-plt.rcParams.update({"font.size": 14, "legend.fontsize": 12, "axes.titlesize": "medium"})   # as the draft figures (MATPLOTLIBRC of the larger-label run)
+plt.rcParams.update({"font.size": 14, "xtick.labelsize": 10, "ytick.labelsize": 10, "legend.fontsize": 12, "axes.titlesize": "medium"})   # as the draft figures (MATPLOTLIBRC of the larger-label run)
 
 MP = 2.435e18            # reduced Planck mass [GeV]
 GSTAR = 106.75

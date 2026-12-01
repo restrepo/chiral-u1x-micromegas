@@ -65,7 +65,7 @@ for M in (1.0, 10.0, 30.0, 100.0, 250.0):
     print(f"M_A'={MG[j]:.3g}: M_chi={2 * MG[j]:.3g}, g_D={gx_relic(2 * MG[j]):.4f}, "
           f"eps_DP {EMIN[j]:.2e} - {CW * eps_dd(2 * MG[j]):.2e}")
 
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.6, 5))
 X0, Y0, Y1 = 1e-3, 1e-10, 1e-1
 

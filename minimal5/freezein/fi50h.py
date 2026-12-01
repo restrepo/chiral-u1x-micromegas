@@ -89,7 +89,7 @@ np.savetxt(f"{out}/{TAG}h_band.txt", rows, fmt="%.4e",
 OA, OB = l[:, 12], l[:, 13]
 el = l[:, 4] * np.sqrt(0.12 / (OA + OB))
 
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.4, 4.6))
 ax.plot(l[:, 0], el, "k", lw=1.8, label=r"$f\bar f\to A'\to\Psi\bar\Psi$, $g_D\lesssim 10^{-4}$" if MZ < 100 else r"$f\bar f\to A'\to\Psi\bar\Psi$")
 ax.fill_between(rows[:, 0], rows[:, 3], rows[:, 4], where=rows[:, 4] > rows[:, 3], color="C0", alpha=0.35, lw=0,

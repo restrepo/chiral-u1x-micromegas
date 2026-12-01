@@ -75,7 +75,7 @@ def xi_fo(M, T1v, MA, MB, MZ, xf=20.0):
 EPS_PANEL = {10: 1e-6, 30: 5e-6}
 rows_out = []
 xi_rows = []
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 figR, axR = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 figB, axB = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 

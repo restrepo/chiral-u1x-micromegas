@@ -19,7 +19,7 @@ hs = lambda T: np.interp(np.log(T), np.log(d[:, 0]), d[:, 1])
 dn = lambda T, N=1: N * (10.75 / hs(T))**(4 / 3)
 
 T = np.logspace(-2, 3, 400)
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.4, 4.4))
 ax.axvspan(*[T[np.argmin(abs(hs(T) - g))] for g in (68, 78)], color="0.9")
 ax.plot(T, dn(T), "k", lw=1.8, label=r"$\nu_D$ ($N_{\mathrm{DS},f}=1$)")

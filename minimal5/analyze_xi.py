@@ -42,7 +42,7 @@ a = np.vstack([np.array([list(map(float, l.split())) for l in open(f) if len(l.s
 pl = a[a[:, 6] == 0]
 EPS = np.logspace(-9, -3, 61)
 rows = []
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), sharey=True)
 for k, MA in enumerate(np.unique(pl[:, 0])):
     p = pl[pl[:, 0] == MA]

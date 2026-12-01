@@ -178,7 +178,7 @@ def load(name):
     return d[:, 0], d[:, 1]
 
 
-plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 
 
 def plot(xs, name, X1, fi=None, bars=False):
