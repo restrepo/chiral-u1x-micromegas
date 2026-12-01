@@ -42,7 +42,7 @@ a = np.vstack([np.array([list(map(float, l.split())) for l in open(f) if len(l.s
 pl = a[a[:, 6] == 0]
 EPS = np.logspace(-9, -3, 61)
 rows = []
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), sharey=True)
 for k, MA in enumerate(np.unique(pl[:, 0])):
     p = pl[pl[:, 0] == MA]
@@ -95,7 +95,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     a_.set_title(rf"$m_1={MA:g}\,$GeV, $m_2=1.5\,m_1$")
     a_.set_xlabel(r"$M_{A'}$ (GeV)")
 ax[0].set_ylabel(r"$\epsilon$")
-ax[0].legend(frameon=False, fontsize=9, loc="upper left")
+ax[0].legend(frameon=False, fontsize=12, loc="upper left")
 fig.colorbar(cs, ax=ax, label=r"shift of $g_D$ on the relic line (%)", pad=0.01)
 fig.savefig(f"{out_dir}/plane_xi.pdf", bbox_inches="tight")
 np.savetxt(f"{out_dir}/plane_xi.txt", np.array(rows), fmt="%.4g",

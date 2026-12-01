@@ -1,5 +1,5 @@
 """Light dark matter of the chiral model in the (M_A', eps_DP) plane, with M_A = M_A'/4, M_B = 1.5 M_A,
-from M_A' = 1 MeV to M_TOP = 2 TeV (M_A up to 500 GeV); subgev_MA.pdf up to M_A = 100 GeV.
+from M_A' = 1 MeV to M_TOP = 2 TeV (m_1 = M_A'/4 up to 500 GeV).
 
 Usage: python subgev.py DHS.thg darkcast OUT_DIR [M_TOP]
 M_TOP (GeV, default 2000) is the right edge of subgev.pdf; above 400 it also uses the micrOMEGAs relic line of
@@ -23,8 +23,8 @@ Lines of the model (eps_DP = c_W sin(eps)):
   - micrOMEGAs bands eps_min-eps_max of Figs. 3 and 4 of the draft at those points, for comparison.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
-Writes subgev_line.txt (the freeze-in line, Eq. FI-subgev of the draft), subgev.pdf (x-axis M_A' up to M_TOP, with the micrOMEGAs bands at M_A' = 10 and 30 GeV)
-and subgev_MA.pdf (x-axis m_1 up to 100 GeV); both show the thermal scenario only, with no freeze-in line.
+Writes subgev_line.txt (the freeze-in line, Eq. FI-subgev of the draft) and subgev.pdf (Fig. 8: x-axis m_1 up to
+M_TOP/4, M_A' on top, with the micrOMEGAs bands at M_A' = 10 and 30 GeV); thermal scenario only, no freeze-in line.
 """
 import sys
 import numpy as np
@@ -178,7 +178,7 @@ def load(name):
     return d[:, 0], d[:, 1]
 
 
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 
 
 def plot(xs, name, X1, fi=None, bars=False):
@@ -193,14 +193,14 @@ def plot(xs, name, X1, fi=None, bars=False):
         ax.fill_between(m * xs, e, Y1, color=c, alpha=0.25, lw=0)
         ax.plot(m * xs, e, color=c, lw=1.2)
         i = len(m) // 2 if lname != "BaBar_Lees2017lec" else np.argmin(abs(m - 3))
-        ax.text(m[i] * xs, e[i] * 2.5, lab, color=c, ha="center", fontsize=11)
+        ax.text(m[i] * xs, e[i] * 2.5, lab, color=c, ha="center", fontsize=15)
     ax.contourf(MG * xs, EG, DN, levels=[0.107, 1e3], colors=["0.75"], zorder=0)
     ax.contour(MG * xs, EG, DN, levels=[0.107], colors="0.3", linewidths=1.0, zorder=0)
-    ax.text(0.035 * xs, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.107$", ha="center", fontsize=10, color="0.15")
+    ax.text(0.035 * xs, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.107$", ha="center", fontsize=13.5, color="0.15")
     ax.fill_between(4 * MAD * xs, EDD, Y1, color="C4", alpha=0.25, lw=0)
     ax.plot(4 * MAD * xs, EDD, color="C4", lw=1.2)
     if X1 > 20:
-        ax.text(min(120, 0.7 * X1) * xs, 2.5 * EDD[np.argmin(abs(MAD - 30))], "LZ", color="C4", ha="center", fontsize=11)
+        ax.text(min(120, 0.7 * X1) * xs, 2.5 * EDD[np.argmin(abs(MAD - 30))], "LZ", color="C4", ha="center", fontsize=15)
     if X1 > 20 and bars:
         ax.errorbar(REF[:2, 1] * xs, np.sqrt(REF[:2, 3] * REF[:2, 4]) * CW,
                     yerr=[(np.sqrt(REF[:2, 3] * REF[:2, 4]) - REF[:2, 3]) * CW, (REF[:2, 4] - np.sqrt(REF[:2, 3] * REF[:2, 4])) * CW],
@@ -209,9 +209,9 @@ def plot(xs, name, X1, fi=None, bars=False):
     if fi:
         efi = np.where(abs(rows[:, 0] - MZ0) < 8, np.nan, rows[:, 2])     # A'-Z mixing formula fails near M_Z
         ax.plot(rows[:, 0] * xs, efi, "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
-        ax.text(0.01 * xs, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
+        ax.text(0.01 * xs, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=13.5, color="0.3", ha="center")
     else:
-        ax.text(0.04 * xs, 2.5e-10, r"$\epsilon<\epsilon_{\min}$: not thermalized", fontsize=10, color="0.3", ha="center")
+        ax.text(0.04 * xs, 1.3e-10, r"$\epsilon<\epsilon_{\min}$:" + "\nnot thermalized", fontsize=13.5, color="0.3", ha="center", va="bottom")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(X0 * xs, X1 * xs)
@@ -226,10 +226,9 @@ def plot(xs, name, X1, fi=None, bars=False):
         ax.set_xlabel(r"$m_1$ (GeV),  $m_2=1.5\,m_1$")
         top = ax.secondary_xaxis("top", functions=(lambda x: 4 * x, lambda x: x / 4))
         top.set_xlabel(r"$M_{A'}=4\,m_1$ (GeV)")
-    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22 if fi else 0.0), fontsize=10)
+    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22 if fi else 0.0), fontsize=13.5)
     fig.tight_layout()
     fig.savefig(f"{out}/{name}.pdf")
 
 
-plot(1, "subgev", MTOP, bars=True)
-plot(0.25, "subgev_MA", 400)
+plot(0.25, "subgev", MTOP, bars=True)

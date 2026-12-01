@@ -114,7 +114,7 @@ def lz_ratios(row):
 
 a = np.vstack([np.array([list(map(float, l.split())) for l in open(f) if len(l.split()) == 20])
                for f in sorted(glob.glob(f"{scan_dir}/**/out*.txt", recursive=True))])
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 
 # ---------------- (M_A', eps) plane, sin(theta) = 0
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
@@ -150,7 +150,7 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     cs = a_.contourf(MZgrid, EPS, DNmap, levels=lev, cmap="viridis",
                      norm=matplotlib.colors.BoundaryNorm(lev, 256), extend="max")
     cl = a_.contour(MZgrid, EPS, DNmap, levels=[0.07, 0.08], colors="w", linewidths=0.8)
-    a_.clabel(cl, fmt="%.2f", fontsize=9)
+    a_.clabel(cl, fmt="%.2f", fontsize=12)
     cb = a_.contour(MZgrid, EPS, DNmap, levels=[0.107], colors="k", linewidths=1.5)
     # labels drawn on top of the lines (inline=False): the inline cut fails on log axes
     a_.fill_between(MZgrid, 1e-9, emin, color="0.85")
@@ -162,14 +162,14 @@ for k, MA in enumerate(np.unique(pl[:, 0])):
     for c, txt, col, x0 in ((cb, "0.107", "k", 60), (ct, r"$T_{\rm dec}=m_1/20$", "C1", {10: 5, 30: 30}.get(MA, 70))):
         v = max(c.allsegs[0], key=len)
         i = np.argmin(abs(np.log(v[:, 0] / x0)))
-        a_.text(*v[i], txt, color=col, fontsize=9, ha="center", va="top" if col == "C1" else "bottom",
+        a_.text(*v[i], txt, color=col, fontsize=12, ha="center", va="top" if col == "C1" else "bottom",
                 bbox=dict(fc="w", ec="none", alpha=0.7, pad=0.5))
     a_.set_xscale("log"); a_.set_yscale("log")
     a_.set_xlim(1, 100); a_.set_ylim(1e-9, 1e-2)
     a_.set_title(rf"$m_1={MA:g}\,$GeV, $m_2=1.5\,m_1$")
     a_.set_xlabel(r"$M_{A'}$ (GeV)")
-    a_.text(1.2, 2e-9, "not thermalized", fontsize=10)
-    a_.text(1.2, 2e-3, "LZ", fontsize=11, color="C3")
+    a_.text(1.2, 2e-9, "not thermalized", fontsize=13.5)
+    a_.text(1.2, 2e-3, "LZ", fontsize=15, color="C3")
 ax[0].set_ylabel(r"$\epsilon$")
 fig.colorbar(cs, ax=ax, label=r"$\Delta N_{\rm eff}$", pad=0.01)
 fig.savefig(f"{out_dir}/plane.pdf", bbox_inches="tight")
@@ -204,14 +204,14 @@ for k, MZ in enumerate(np.unique(sc[:, 3])):
         ok = line[:, 2] >= LZ_M[0]
         ax[0, k].plot(line[ok, 2], np.log10(line[ok, 6]), color=f"C{j}", ls="--", lw=1)
         ax[1, k].plot(line[:, 2], line[:, 5], color=f"C{j}")
-    ax[0, k].set_title(rf"$M_{{A'}}={MZ:g}\,$GeV, $m_2=1.5\,m_1$, $\sin\theta=0.01$")
+    ax[0, k].set_title(rf"$M_{{A'}}={MZ:g}\,$GeV, $m_2=1.5\,m_1$, $\sin\theta=0.01$", fontsize=14)
     ax[1, k].set_yscale("log")
     ax[1, k].set_xscale("log")
     ax[1, k].set_xlabel(r"$m_1$ (GeV)")
 ax[0, 0].set_ylabel(r"$\log_{10} g_D$ (relic)")
 ax[1, 0].set_ylabel(r"LZ bound on $|\sin\theta|$")
 ax[0, 0].plot([], [], "k--", lw=1, label=r"LZ, $\epsilon=10^{-6}$")
-ax[0, 0].legend(frameon=False, fontsize=9)
+ax[0, 0].legend(frameon=False, fontsize=12)
 for a_ in ax[0]:
     a_.set_ylim(-3.2, -0.8)
 fig.tight_layout()

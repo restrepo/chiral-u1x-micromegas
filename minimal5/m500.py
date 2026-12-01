@@ -102,7 +102,7 @@ models = [("chiral, $m_2=1.5\\,m_1$", c[:, 0], c[:, 2], c[:, 5], c[:, 8], Rc, r"
 
 emin = eps_min(MZ)
 print(f"eps_min = {emin:.3g}")
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
     fig, ax = plt.subplots(figsize=(6, 4.5))
     mu, gu, OM = grid(m, g, om)
@@ -111,7 +111,7 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
     X, Y = np.meshgrid(mu, gu)
     cs = ax.contour(X, Y, np.log10(SI), levels=np.arange(-19, -13), colors="r",
                     linestyles="--", linewidths=1.0)
-    ax.clabel(cs, fmt=lambda q: rf"$10^{{{int(round(q))}}}$", fontsize=9, colors="k",
+    ax.clabel(cs, fmt=lambda q: rf"$10^{{{int(round(q))}}}$", fontsize=12, colors="k",
               inline_spacing=8, manual=[(1100, 0.5 * (q + 14.6)) for q in cs.levels
                                          if 0.5 * (q + 14.6) < (0.4 if tag == "vl" else -0.1)])
     ax.contour(X, Y, np.log10(OM), levels=[np.log10(0.12)], colors="k", linewidths=1.8,
@@ -122,13 +122,13 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
         ax.plot(chiral_line[:, 0], chiral_line[:, 1], color="0.45", lw=1.5, ls=":")
         ax.plot([], [], "k", lw=1.8, label="vector-like")
         ax.plot([], [], color="0.45", lw=1.5, ls=":", label=r"chiral, $m_2=1.5\,m_1$")
-        ax.legend(frameon=False, fontsize=9, loc="lower right", bbox_to_anchor=(1, 0.1))
+        ax.legend(frameon=False, fontsize=12, loc="lower right", bbox_to_anchor=(1, 0.1))
     marks = [(MZ / 2, r"$M_{A'}/2$"), (MZ, r"$M_{A'}$")]
     marks += [(MZ / 3, r"$m_2=M_{A'}/2$")] if tag == "chiral" else [((MZ + MH) / 2, r"$A's$")]
     for k, (x, lab) in enumerate(marks):
         ax.axvline(x, color="0.5", lw=0.8, ls=":")
         left = tag == "chiral" and k == 2 or tag == "vl" and k == 0
-        ax.text(x * (0.97 if left else 1.03), (0.45 if tag == "vl" else -0.05), lab, fontsize=9, color="0.3", rotation=90,
+        ax.text(x * (0.97 if left else 1.03), (0.45 if tag == "vl" else -0.05), lab, fontsize=12, color="0.3", rotation=90,
                 va="top", ha="right" if left else "left")
     ax.set_xscale("log")
     ax.set_xlim(20, 2000)
@@ -149,8 +149,8 @@ for (name, m, g, om, si, rr, xl), tag in zip(models, ("chiral", "vl")):
                  if tag == "chiral" else ""))
     lo, hi = np.log10(min(ems)), np.log10(max(ems))
     ax.text(0.03, 0.04, rf"LZ on the relic line: $\epsilon < 10^{{{lo:.1f}}}$--$10^{{{hi:.1f}}}$",
-            transform=ax.transAxes, ha="left", va="bottom", fontsize=10,
+            transform=ax.transAxes, ha="left", va="bottom", fontsize=13.5,
             bbox=dict(fc="w", ec="0.7"))
-    ax.set_title(rf"{name}: $M_{{A'}}=500\,$GeV, $\epsilon=10^{{-6}}$", fontsize=12)
+    ax.set_title(rf"{name}: $M_{{A'}}=500\,$GeV, $\epsilon=10^{{-6}}$", fontsize=16)
     fig.tight_layout()
     fig.savefig(f"{out}/m500_{tag}.pdf")

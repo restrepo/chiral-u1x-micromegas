@@ -75,7 +75,7 @@ def xi_fo(M, T1v, MA, MB, MZ, xf=20.0):
 EPS_PANEL = {10: 1e-6, 30: 5e-6}
 rows_out = []
 xi_rows = []
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 figR, axR = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 figB, axB = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 
@@ -165,12 +165,12 @@ for k, M in enumerate((10, 30)):
     lgg = np.linspace(-4, 0, 200)
     sig = np.log10(cA[None, :]) + 2 * lgg[:, None]
     cs = axR[k].contour(mas, lgg, sig, levels=np.arange(-15, -7), colors="#b2182b", linestyles="--", linewidths=0.9)
-    axR[k].clabel(cs, fmt=lambda v: rf"$10^{{{v:.0f}}}$", fontsize=8)
+    axR[k].clabel(cs, fmt=lambda v: rf"$10^{{{v:.0f}}}$", fontsize=11)
     ok = mas >= PX_M[0]
     axR[k].plot(mas[ok], 0.5 * np.log10(lz(mas[ok]) / (ISO * cA[ok])), color="#1a9850", lw=1.8)
-    axR[k].text(0.97, 0.04, rf"$\epsilon={eps_p/1e-6:g}\times10^{{-6}}$", transform=axR[k].transAxes, ha="right", fontsize=10)
+    axR[k].text(0.97, 0.04, rf"$\epsilon={eps_p/1e-6:g}\times10^{{-6}}$", transform=axR[k].transAxes, ha="right", fontsize=13.5)
     axB[k].axhline(emin, color="k", ls="--", lw=1)
-    axB[k].text(10.5, emin * 1.3, r"$\epsilon_{\min}$ (thermalization)", fontsize=10)
+    axB[k].text(10.5, emin * 1.3, r"$\epsilon_{\min}$ (thermalization)", fontsize=13.5)
     axR[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
     axB[k].set_title(rf"$M_{{A'}}={M}\,$GeV")
     for ax in (axR[k], axB[k]):
@@ -187,10 +187,10 @@ for ax in axR:
     ax.set_xscale("log")
     ax.set_xlim(2, 100)
     ax.set_xticks([2, 3, 5, 10, 20, 30, 50, 100], ["2", "3", "5", "10", "20", "30", "50", "100"])
-figR.legend(*axR[0].get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02))
+figR.legend(*axR[0].get_legend_handles_labels(), frameon=False, fontsize=13.5, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02))
 np.savetxt(f"{out_dir}/relic_xi.txt", np.array(xi_rows), fmt="%.4g", header="MZp r MA log10gX(xi, eps=1e-6)")
-axB[0].legend(frameon=False, fontsize=9)
-figR.tight_layout(rect=(0, 0.12, 1, 1)); figR.savefig(f"{out_dir}/relic.pdf")
+axB[0].legend(frameon=False, fontsize=12)
+figR.tight_layout(rect=(0, 0.2, 1, 1)); figR.savefig(f"{out_dir}/relic.pdf")
 figB.tight_layout(); figB.savefig(f"{out_dir}/band.pdf")
 hdr = "MZp r MA MB gX fA eps_min eps_max T1(eps_min) T1(eps_max) dNeff(eps_min) dNeff(eps_max)"
 np.savetxt(f"{out_dir}/band.txt", np.array(rows_out), fmt="%.4g", header=hdr)

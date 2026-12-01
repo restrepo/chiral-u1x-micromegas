@@ -47,6 +47,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams.update({"font.size": 14, "legend.fontsize": 12, "axes.titlesize": "medium"})   # as the draft figures (MATPLOTLIBRC of the larger-label run)
 
 MP = 2.435e18            # reduced Planck mass [GeV]
 GSTAR = 106.75
@@ -155,8 +156,8 @@ def panel(ax, M, gX, eps, normalization, T, model="old", compare_old=False):
     ax.set_ylabel(r"(GeV)")
     g = f"{gX:g}" if gX >= 0.01 else rf"10^{{{int(round(np.log10(gX)))}}}"
     ax.set_title(rf"$M_{{A'}}={M:g}\,\mathrm{{GeV}},\ g_D={g},\ \epsilon=10^{{{int(round(np.log10(eps)))}}}$",
-                 fontsize=10)
-    ax.legend(fontsize=8, loc="best")
+                 fontsize=13.5)
+    ax.legend(fontsize=11, loc="best")
     return window(T, gid, H)
 
 

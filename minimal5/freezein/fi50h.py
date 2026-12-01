@@ -89,7 +89,7 @@ np.savetxt(f"{out}/{TAG}h_band.txt", rows, fmt="%.4e",
 OA, OB = l[:, 12], l[:, 13]
 el = l[:, 4] * np.sqrt(0.12 / (OA + OB))
 
-plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.size": 16, "legend.fontsize": 12, "axes.titlesize": "medium", "mathtext.fontset": "cm"})
 fig, ax = plt.subplots(figsize=(6.4, 4.6))
 ax.plot(l[:, 0], el, "k", lw=1.8, label=r"$f\bar f\to A'\to\Psi\bar\Psi$, $g_D\lesssim 10^{-4}$" if MZ < 100 else r"$f\bar f\to A'\to\Psi\bar\Psi$")
 ax.fill_between(rows[:, 0], rows[:, 3], rows[:, 4], where=rows[:, 4] > rows[:, 3], color="C0", alpha=0.35, lw=0,
@@ -103,14 +103,14 @@ if MZ < 91.19:
 for x, lab, y, left in marks:
     ax.axvline(x, color="0.5", ls=":", lw=0.8)
     ax.text(x * (0.96 if left else 1.04), y, lab, rotation=90, ha="right" if left else "left", va="bottom",
-            fontsize=8, color="0.3")
+            fontsize=11, color="0.3")
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlim(1, rows[-1, 0])
 ax.set_ylim(1e-12, 1e-6)
 ax.set_xlabel(r"$m_1$ (GeV)")
 ax.set_ylabel(r"$\epsilon$")
-ax.legend(frameon=False, loc="upper left", fontsize=9, bbox_to_anchor=(0, 0.93))
-ax.set_title(rf"freeze-in, chiral, $m_2=1.5\,m_1$, $M_{{A'}}={MZ:.0f}\,$GeV", fontsize=12)
+ax.legend(frameon=False, loc="upper left", fontsize=12, bbox_to_anchor=(0, 0.86))
+ax.set_title(rf"freeze-in, chiral, $m_2=1.5\,m_1$, $M_{{A'}}={MZ:.0f}\,$GeV", fontsize=16)
 fig.tight_layout()
 fig.savefig(f"{out}/{TAG}.pdf")
