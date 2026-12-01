@@ -1,7 +1,9 @@
 """Light dark matter of the chiral model in the (M_A', eps_DP) plane, with M_A = M_A'/4, M_B = 1.5 M_A,
 from M_A' = 1 MeV to 400 GeV (M_A up to 100 GeV).
 
-Usage: python subgev.py DHS.thg darkcast OUT_DIR
+Usage: python subgev.py DHS.thg darkcast OUT_DIR [M_TOP]
+With M_TOP (GeV) above 400, also writes subgev_<M_TOP/4>.pdf, the x-axis M_A' up to M_TOP, using in addition the
+micrOMEGAs relic line of Fig. 7 at (M_A, M_A') = (125, 500) GeV (m500/relic_lines.txt) for g_X and the edge.
 Lines of the model (eps_DP = c_W sin(eps)):
   - eps_min: lowest eps for which inverse decays reach Gamma_ID > H (cosmology/decoupling.py), close to
     1.8e-8 sqrt(M_A'/GeV) of Appendix C (written to subgev_line.txt);
@@ -34,6 +36,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 thg, lim, out = sys.argv[1:4]
+MTOP = float(sys.argv[4]) if len(sys.argv) > 4 else 400.0
 t = np.loadtxt(thg)
 t = t[t[:, 0] > 0][::-1]
 hs = lambda T: np.interp(np.log(T), np.log(t[:, 0]), t[:, 1])
@@ -116,12 +119,15 @@ from ddlimits import lz
 # results2/plane.txt; the last point has M_A'/M_A = 3.3 and only calibrates the direct-detection edge)
 REF = np.array([[2.596, 10, 0.0115, 5.648e-8, 8.704e-4], [7.368, 30, 0.01858, 9.782e-8, 1.293e-4],
                 [9.95, 39.81, 0.02069, np.nan, 8.605e-5], [30, 100, 0.02659, np.nan, 1.115e-4]])
+if MTOP > 400:              # relic line of Fig. 7 (M_A' = 500 GeV) at M_A = 125 GeV, interpolated in m500/relic_lines.txt
+    REF = np.vstack([REF, [125.0, 500, 0.0716, 4.0e-7, 1.32e-3]])
+GREF = REF[[i for i in range(len(REF)) if i != 3]]       # points with M_A'/M_A = 4, for g_X
 MN, FA = 0.939, 0.95
 
 
 def gx_relic(MA):
-    lg = np.interp(np.log(MA), np.log(REF[:3, 0]), np.log(REF[:3, 2]))
-    lg += 0.5 * (np.minimum(np.log(MA / REF[0, 0]), 0) + np.maximum(np.log(MA / REF[2, 0]), 0))
+    lg = np.interp(np.log(MA), np.log(GREF[:, 0]), np.log(GREF[:, 2]))
+    lg += 0.5 * (np.minimum(np.log(MA / GREF[0, 0]), 0) + np.maximum(np.log(MA / GREF[-1, 0]), 0))
     return np.exp(lg)
 
 
@@ -135,11 +141,12 @@ KDD = REF[:, 4]**2 * dd_sum(REF[:, 0], REF[:, 1], REF[:, 2])
 
 def eps_dd(MA):
     """eps (not eps_DP) at the direct-detection edge on the line M_A' = 4 M_A."""
-    K = np.exp(np.interp(np.log(MA), np.log(REF[:, 0]), np.log(KDD)))
+    o = np.argsort(REF[:, 0])
+    K = np.exp(np.interp(np.log(MA), np.log(REF[o, 0]), np.log(KDD[o])))
     return np.sqrt(K / dd_sum(MA, 4 * MA, gx_relic(MA)))
 
 
-MG, EG = np.logspace(-3, np.log10(400), 130), np.logspace(-10, -1, 120)     # eps_DP grid
+MG, EG = np.logspace(-3, np.log10(max(400, MTOP)), 130 + int(30 * np.log10(max(1, MTOP / 400)))), np.logspace(-10, -1, 120)     # eps_DP grid
 T1 = np.array([[T_dec(M, e / CW, gx_relic(M / 4)) for M in MG] for e in EG])
 T0 = np.array([[T_dec(M, e / CW, 0.0, scattering=False) for M in MG] for e in EG])
 T1[~np.isfinite(T0)] = np.nan              # thermalization by inverse decays (eps > eps_min)
@@ -147,10 +154,10 @@ DN = (10.75 / hs(np.where(np.isfinite(T1), T1, 1e3)))**(4 / 3)
 DN *= heating(np.where(np.isfinite(T1), T1, 1e3), MG[None, :] / 4, 1.5 * MG[None, :] / 4, MG[None, :])
 DN[~np.isfinite(T1)] = 0
 EMIN = np.array([EG[np.isfinite(T1[:, j])].min() for j in range(len(MG))])
-MAD = np.logspace(np.log10(2.0), 2, 80)
+MAD = np.logspace(np.log10(2.0), np.log10(max(100, MTOP / 4)), 80)
 EDD = CW * eps_dd(MAD)
 print("check g_X:", [f"{gx_relic(m):.4f}" for m in REF[:, 0]], "K/K_mean:", np.round(KDD / KDD.mean(), 2))
-for MA in (2.5, 7.5, 10, 30, 100):
+for MA in (2.5, 7.5, 10, 30, 100) + ((125, 250, 500, 1000) if MTOP > 400 else ()):
     j = np.argmin(abs(MG - 4 * MA))
     ok = (EG >= EMIN[j]) & (EG <= CW * eps_dd(MA))
     print(f"M_A={MA:g} (M_A'={MG[j]:.3g}): g_X={gx_relic(MA):.4f}, eps_DP {EMIN[j]:.2e}-{CW * eps_dd(MA):.2e}, "
@@ -225,3 +232,5 @@ def plot(xs, name, X1, fi=None, bars=False):
 
 plot(1, "subgev", 100)
 plot(0.25, "subgev_MA", 400)
+if MTOP > 400:
+    plot(1, f"subgev_{MTOP / 4:g}", MTOP)
