@@ -21,8 +21,8 @@ Lines of the model (eps_DP = c_W sin(eps)):
   - micrOMEGAs bands eps_min-eps_max of Figs. 3 and 4 of the draft at those points, for comparison.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
-Writes subgev_line.txt, subgev_nofi.pdf (as subgev.pdf without freeze-in, for the talk), subgev.pdf (x-axis M_A' up to 10 GeV) and subgev_MA.pdf (x-axis M_A up to 100 GeV,
-thermal scenario only: no freeze-in line).
+Writes subgev_line.txt (the freeze-in line, Eq. FI-subgev of the draft), subgev.pdf (x-axis M_A' up to 100 GeV)
+and subgev_MA.pdf (x-axis m_1 up to 100 GeV); both show the thermal scenario only, with no freeze-in line.
 """
 import sys
 import numpy as np
@@ -175,8 +175,8 @@ plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 
 def plot(xs, name, X1, fi=None):
     """xs = 1: x-axis M_A' (M_A on top); xs = 1/4: x-axis M_A (M_A' on top); X1: right edge in M_A';
-    fi: draw the freeze-in line (default: only up to M_A' = 10 GeV)."""
-    fi = X1 < 20 if fi is None else fi
+    fi: draw the freeze-in line (default: no)."""
+    fi = bool(fi)
     fig, ax = plt.subplots(figsize=(6.6, 5))
     X0, Y0, Y1 = 1e-3, (1e-13 if fi else 1e-10), 1e-1
     for lname, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", "NA64", "C3"),
@@ -192,7 +192,7 @@ def plot(xs, name, X1, fi=None):
     ax.fill_between(4 * MAD * xs, EDD, Y1, color="C4", alpha=0.25, lw=0)
     ax.plot(4 * MAD * xs, EDD, color="C4", lw=1.2)
     if X1 > 20:
-        ax.text(120 * xs, 2.5 * EDD[np.argmin(abs(MAD - 30))], "LZ", color="C4", ha="center", fontsize=11)
+        ax.text(min(120, 0.7 * X1) * xs, 2.5 * EDD[np.argmin(abs(MAD - 30))], "LZ", color="C4", ha="center", fontsize=11)
         ax.errorbar(REF[:2, 1] * xs, np.sqrt(REF[:2, 3] * REF[:2, 4]) * CW,
                     yerr=[(np.sqrt(REF[:2, 3] * REF[:2, 4]) - REF[:2, 3]) * CW, (REF[:2, 4] - np.sqrt(REF[:2, 3] * REF[:2, 4])) * CW],
                     fmt="none", ecolor="C1", elinewidth=2.2, capsize=4, label="micrOMEGAs band (Fig. 3)")
@@ -210,8 +210,9 @@ def plot(xs, name, X1, fi=None):
     ax.set_ylabel(r"$\epsilon_{\rm DP}=c_W\sin\epsilon$")
     if xs == 1:
         ax.set_xlabel(r"$M_{A'}$ (GeV)")
-        top = ax.secondary_xaxis("top", functions=(lambda x: x / 4 * 1e3, lambda x: 4 * x / 1e3))
-        top.set_xlabel(r"$m_1=M_{A'}/4$ (MeV)")
+        u = 1 if X1 > 20 else 1e3                       # top axis in GeV or MeV
+        top = ax.secondary_xaxis("top", functions=(lambda x: x / 4 * u, lambda x: 4 * x / u))
+        top.set_xlabel(r"$m_1=M_{A'}/4$ (" + ("GeV" if u == 1 else "MeV") + ")")
     else:
         ax.set_xlabel(r"$m_1$ (GeV),  $m_2=1.5\,m_1$")
         top = ax.secondary_xaxis("top", functions=(lambda x: 4 * x, lambda x: x / 4))
@@ -221,6 +222,5 @@ def plot(xs, name, X1, fi=None):
     fig.savefig(f"{out}/{name}.pdf")
 
 
-plot(1, "subgev", 10)
+plot(1, "subgev", 100)
 plot(0.25, "subgev_MA", 400)
-plot(1, "subgev_nofi", 10, fi=False)          # talk version
