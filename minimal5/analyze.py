@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmology"))
 from dsheat import heating, xi_T
+from decoupling import T_dec
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ddlimits import ISO, PX_M, lz
 
@@ -77,8 +78,24 @@ xi_rows = []
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 figR, axR = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
 figB, axB = plt.subplots(1, 2, figsize=(11, 4.3), sharey=True)
+
+
+def dn_cut(ma, dn):
+    """Largest M_A of the run of masses from the lowest one with Delta N_eff > 0.107 (interpolated)."""
+    bad = dn > 0.107
+    if not bad[0]:
+        return np.nan
+    i = np.argmin(bad) if not bad.all() else len(bad) - 1
+    if bad.all():
+        return ma[-1]
+    t = (dn[i - 1] - 0.107) / (dn[i - 1] - dn[i])
+    return ma[i - 1] + t * (ma[i] - ma[i - 1])
+
+
 for k, M in enumerate((10, 30)):
     emin = eps_min(M)
+    eps_p = EPS_PANEL[M]
+    cuts = []
     for r, c in (("1.2", "C0"), ("1.5", "C1"), ("1.9", "C4")):
         f = f"{scan_dir}/scan_M{M}_r{r}.txt"
         if not os.path.exists(f):
@@ -107,6 +124,13 @@ for k, M in enumerate((10, 30)):
             line.append((ma, mb, 10**lg, oa / om, emin, emax, T1lo, T1hi, dneff(T1lo) * heating(T1lo, ma, mb, M),
                          dneff(T1hi) * heating(T1hi, ma, mb, M) if np.isfinite(T1hi) else np.nan))
         line = np.array(line)
+        # Delta N_eff on the relic line with T_dec from inverse decays and off-shell scattering
+        # (cosmology/decoupling.py) and the heating: at the panel eps, and its minimum over the band
+        dnT = lambda ma, mb, g, e: (lambda T: dneff(T) * heating(T, ma, mb, M))(T_dec(M, e, g))
+        dnp = np.array([dnT(ma, mb, g, eps_p) for ma, mb, g in line[:, :3]])
+        dnb = np.array([min(dnT(ma, mb, g, e) for e in np.logspace(np.log10(lo * 1.02), np.log10(hi if np.isfinite(hi) else 1e-2), 25))
+                        for ma, mb, g, _, lo, hi in line[:, :6]])
+        cuts.append((dn_cut(line[:, 0], dnp), dn_cut(line[:, 0], dnb)))
         # xi < 1 correction at the scan value eps = 1e-6: Omega_i -> xi(T_f,i) Omega_i
         t1 = T1(M, 1e-6)
         lx = []
@@ -127,9 +151,15 @@ for k, M in enumerate((10, 30)):
             rows_out.append((M, float(r)) + tuple(row))
         axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$M_B/M_A={r}$")
         axB[k].plot(line[:, 0], line[:, 5], color=c, label=rf"$\epsilon_{{\max}}$, $M_B/M_A={r}$")
+    # Delta N_eff > 0.107 for all three ratios: at the panel eps (light) and for every eps of the band (dark)
+    cp, cb = np.nanmin(np.array(cuts), axis=0)
+    axR[k].axvspan(2, cp, color="0.88", lw=0, zorder=0)
+    axR[k].axvspan(2, cb, color="0.7", lw=0, zorder=0)
+    print(f"M_A'={M}: Delta N_eff > 0.107 for M_A < {cp:.2f} GeV at eps = {eps_p:g} "
+          f"(ratios: {', '.join(f'{c[0]:.2f}' for c in cuts)}), for every eps of the band for M_A < {cb:.2f} GeV "
+          f"({', '.join(f'{c[1]:.2f}' for c in cuts)})")
     # sigma_SI,p of Psi_A (pb) and the LZ line, as Fig. 3 of the companion notes:
     # sigma scales as (g_X eps)^2, so sigma_A = c_A(M_A) g_X^2 (eps/1e-6)^2 at the panel eps
-    eps_p = EPS_PANEL[M]
     a = np.array([list(map(float, l.split())) for l in open(f"{scan_dir}/scan_M{M}_r1.5.txt") if len(l.split()) == 12])
     mas = np.unique(a[:, 0])
     cA = np.array([np.median(a[a[:, 0] == m, 8] / a[a[:, 0] == m, 2]**2) for m in mas]) * (eps_p / 1e-6)**2
@@ -152,8 +182,11 @@ axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
 axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_A)$ (pb)")
 axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, XENONnT, PandaX-4T: $\Psi_A$ as all dark matter")
+axR[0].fill_between([], [], color="0.88", label=r"$\Delta N_{\rm eff}>0.107$ at the panel $\epsilon$")
+axR[0].fill_between([], [], color="0.7", label=r"$\Delta N_{\rm eff}>0.107$ for every $\epsilon$")
 for ax in axR:
     ax.set_ylim(-4, -0.5)
+    ax.set_xlim(2, 100)
 figR.legend(*axR[0].get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02))
 np.savetxt(f"{out_dir}/relic_xi.txt", np.array(xi_rows), fmt="%.4g", header="MZp r MA log10gX(xi, eps=1e-6)")
 axB[0].legend(frameon=False, fontsize=9)
