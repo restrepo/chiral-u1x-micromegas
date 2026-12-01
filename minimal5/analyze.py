@@ -151,10 +151,9 @@ for k, M in enumerate((10, 30)):
             rows_out.append((M, float(r)) + tuple(row))
         axR[k].plot(line[:, 0], np.log10(line[:, 2]), color=c, label=rf"$M_B/M_A={r}$")
         axB[k].plot(line[:, 0], line[:, 5], color=c, label=rf"$\epsilon_{{\max}}$, $M_B/M_A={r}$")
-    # Delta N_eff > 0.107 for all three ratios: at the panel eps (light) and for every eps of the band (dark)
+    # Delta N_eff > 0.107 for every eps of the band, for all three ratios (the panel eps alone is printed)
     cp, cb = np.nanmin(np.array(cuts), axis=0)
-    axR[k].axvspan(2, cp, color="0.88", lw=0, zorder=0)
-    axR[k].axvspan(2, cb, color="0.7", lw=0, zorder=0)
+    axR[k].axvspan(2, cb, color="0.75", lw=0, zorder=0)
     print(f"M_A'={M}: Delta N_eff > 0.107 for M_A < {cp:.2f} GeV at eps = {eps_p:g} "
           f"(ratios: {', '.join(f'{c[0]:.2f}' for c in cuts)}), for every eps of the band for M_A < {cb:.2f} GeV "
           f"({', '.join(f'{c[1]:.2f}' for c in cuts)})")
@@ -182,8 +181,7 @@ axB[0].set_ylabel(r"$\epsilon$")
 axR[0].plot([], [], "k--", lw=1, label=r"$\xi<1$ correction, $\epsilon=10^{-6}$")
 axR[0].plot([], [], color="#b2182b", ls="--", lw=0.9, label=r"$\sigma_{\mathrm{SI},p}(\Psi_A)$ (pb)")
 axR[0].plot([], [], color="#1a9850", lw=1.8, label=r"LZ, XENONnT, PandaX-4T: $\Psi_A$ as all dark matter")
-axR[0].fill_between([], [], color="0.88", label=r"$\Delta N_{\rm eff}>0.107$ at the panel $\epsilon$")
-axR[0].fill_between([], [], color="0.7", label=r"$\Delta N_{\rm eff}>0.107$ for every $\epsilon$")
+axR[0].fill_between([], [], color="0.75", label=r"$\Delta N_{\rm eff}>0.107$ for every $\epsilon$")
 for ax in axR:
     ax.set_ylim(-4, -0.5)
     ax.set_xscale("log")
