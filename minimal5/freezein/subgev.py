@@ -173,9 +173,9 @@ def load(name):
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
 
 
-def plot(xs, name, X1, fi=None):
+def plot(xs, name, X1, fi=None, bars=False):
     """xs = 1: x-axis M_A' (M_A on top); xs = 1/4: x-axis M_A (M_A' on top); X1: right edge in M_A';
-    fi: draw the freeze-in line (default: no)."""
+    fi: draw the freeze-in line (default: no); bars: draw the micrOMEGAs bands (default: no)."""
     fi = bool(fi)
     fig, ax = plt.subplots(figsize=(6.6, 5))
     X0, Y0, Y1 = 1e-3, (1e-13 if fi else 1e-10), 1e-1
@@ -193,6 +193,7 @@ def plot(xs, name, X1, fi=None):
     ax.plot(4 * MAD * xs, EDD, color="C4", lw=1.2)
     if X1 > 20:
         ax.text(min(120, 0.7 * X1) * xs, 2.5 * EDD[np.argmin(abs(MAD - 30))], "LZ", color="C4", ha="center", fontsize=11)
+    if X1 > 20 and bars:
         ax.errorbar(REF[:2, 1] * xs, np.sqrt(REF[:2, 3] * REF[:2, 4]) * CW,
                     yerr=[(np.sqrt(REF[:2, 3] * REF[:2, 4]) - REF[:2, 3]) * CW, (REF[:2, 4] - np.sqrt(REF[:2, 3] * REF[:2, 4])) * CW],
                     fmt="none", ecolor="C1", elinewidth=2.2, capsize=4, label="micrOMEGAs band (Fig. 3)")
