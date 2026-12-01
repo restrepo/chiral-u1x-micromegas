@@ -14,7 +14,7 @@ Lines of the model (eps_DP = c_W sin(eps)):
     lower T_1 and raise it further.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
 BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
-Writes subgev_line.txt and subgev.pdf.
+Writes subgev_line.txt, subgev.pdf (x-axis M_A') and subgev_MA.pdf (x-axis M_A).
 """
 import sys
 import numpy as np
@@ -103,32 +103,45 @@ def load(name):
 
 
 plt.rcParams.update({"font.size": 12, "mathtext.fontset": "cm"})
-fig, ax = plt.subplots(figsize=(6.6, 5))
-X0, X1, Y0, Y1 = 1e-3, 10, 1e-13, 1e-1
-for name, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", "NA64", "C3"),
-                     ("NA62_CortinaGil2019nuo", "NA62", "C2")):
-    m, e = load(name)
-    ax.fill_between(m, e, Y1, color=c, alpha=0.25, lw=0)
-    ax.plot(m, e, color=c, lw=1.2)
-    i = len(m) // 2 if name != "BaBar_Lees2017lec" else np.argmin(abs(m - 3))
-    ax.text(m[i], e[i] * 2.5, lab, color=c, ha="center", fontsize=11)
-ax.contourf(MG, EG, DN, levels=[0.107, 0.21, 1e3], colors=["0.85", "0.68"], zorder=0)
-ax.contour(MG, EG, DN, levels=[0.107], colors="0.35", linewidths=1.0, zorder=0)
-ax.contour(MG, EG, DN, levels=[0.21], colors="0.2", linewidths=1.0, linestyles="-.", zorder=0)
-ax.text(0.035, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.21$", ha="center", fontsize=10, color="0.15")
-ax.annotate(r"$\Delta N_{\rm eff}>0.107$", xy=(7.2, 1e-3), xytext=(3.2, 2.5e-7), fontsize=8, color="0.3", ha="center",
-            arrowprops=dict(arrowstyle="->", color="0.4", lw=0.7))
-ax.plot(MG, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
-ax.plot(rows[:, 0], rows[:, 2], "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
-ax.text(0.01, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
-ax.set_xscale("log")
-ax.set_yscale("log")
-ax.set_xlim(X0, X1)
-ax.set_ylim(Y0, Y1)
-ax.set_xlabel(r"$M_{A'}$ (GeV)")
-ax.set_ylabel(r"$\epsilon_{\rm DP}=c_W\sin\epsilon$")
-top = ax.secondary_xaxis("top", functions=(lambda x: x / 4 * 1e3, lambda x: 4 * x / 1e3))
-top.set_xlabel(r"$M_A=M_{A'}/4$ (MeV)")
-ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22), fontsize=10)
-fig.tight_layout()
-fig.savefig(f"{out}/subgev.pdf")
+
+
+def plot(xs, name):
+    """xs = 1: x-axis M_A' (M_A on top); xs = 1/4: x-axis M_A (M_A' on top)."""
+    fig, ax = plt.subplots(figsize=(6.6, 5))
+    X0, X1, Y0, Y1 = 1e-3, 10, 1e-13, 1e-1
+    for lname, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", "NA64", "C3"),
+                          ("NA62_CortinaGil2019nuo", "NA62", "C2")):
+        m, e = load(lname)
+        ax.fill_between(m * xs, e, Y1, color=c, alpha=0.25, lw=0)
+        ax.plot(m * xs, e, color=c, lw=1.2)
+        i = len(m) // 2 if lname != "BaBar_Lees2017lec" else np.argmin(abs(m - 3))
+        ax.text(m[i] * xs, e[i] * 2.5, lab, color=c, ha="center", fontsize=11)
+    ax.contourf(MG * xs, EG, DN, levels=[0.107, 0.21, 1e3], colors=["0.85", "0.68"], zorder=0)
+    ax.contour(MG * xs, EG, DN, levels=[0.107], colors="0.35", linewidths=1.0, zorder=0)
+    ax.contour(MG * xs, EG, DN, levels=[0.21], colors="0.2", linewidths=1.0, linestyles="-.", zorder=0)
+    ax.text(0.035 * xs, 3e-6, "thermal, excluded:\n" + r"$\Delta N_{\rm eff}>0.21$", ha="center", fontsize=10, color="0.15")
+    ax.annotate(r"$\Delta N_{\rm eff}>0.107$", xy=(7.2 * xs, 1e-3), xytext=(3.2 * xs, 2.5e-7), fontsize=8, color="0.3",
+                ha="center", arrowprops=dict(arrowstyle="->", color="0.4", lw=0.7))
+    ax.plot(MG * xs, EMIN, "k--", lw=1.3, label=r"$\epsilon_{\min}$ (thermalization)")
+    ax.plot(rows[:, 0] * xs, rows[:, 2], "k", lw=1.8, label=r"freeze-in, $\Omega h^2=0.12$")
+    ax.text(0.01 * xs, 1e-11, r"$\epsilon<\epsilon_{\min}$: freeze-in", fontsize=10, color="0.3", ha="center")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(X0 * xs, X1 * xs)
+    ax.set_ylim(Y0, Y1)
+    ax.set_ylabel(r"$\epsilon_{\rm DP}=c_W\sin\epsilon$")
+    if xs == 1:
+        ax.set_xlabel(r"$M_{A'}$ (GeV)")
+        top = ax.secondary_xaxis("top", functions=(lambda x: x / 4 * 1e3, lambda x: 4 * x / 1e3))
+        top.set_xlabel(r"$M_A=M_{A'}/4$ (MeV)")
+    else:
+        ax.set_xlabel(r"$M_A$ (GeV),  $M_B=1.5\,M_A$")
+        top = ax.secondary_xaxis("top", functions=(lambda x: 4 * x, lambda x: x / 4))
+        top.set_xlabel(r"$M_{A'}=4\,M_A$ (GeV)")
+    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.22), fontsize=10)
+    fig.tight_layout()
+    fig.savefig(f"{out}/{name}.pdf")
+
+
+plot(1, "subgev")
+plot(0.25, "subgev_MA")
