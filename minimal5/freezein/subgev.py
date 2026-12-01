@@ -22,7 +22,8 @@ Lines of the model (eps_DP = c_W sin(eps)):
     points and at (30, 100) GeV (it varies by 50%, so eps_max is good to about 25%);
   - micrOMEGAs bands eps_min-eps_max of Figs. 3 and 4 of the draft at those points, for comparison.
 Laboratory limits on invisible dark photons from Darkcast (gitlab.com/philten/darkcast, limits/):
-BaBar_Lees2017lec, NA64_NA642019imj, NA62_CortinaGil2019nuo. They apply since BR(A' -> dark) ~ 1.
+BaBar_Lees2017lec and NA62_CortinaGil2019nuo, and NA64 with 9.37e11 EOT (NA64_NA642023wbi, read from the
+paper; darkcast/README.md). They apply since BR(A' -> dark) ~ 1.
 Writes subgev_line.txt (the freeze-in line, Eq. FI-subgev of the draft) and subgev.pdf (Fig. 8: x-axis m_1 up to
 M_TOP/4, M_A' on top, with the micrOMEGAs bands at M_A' = 10 and 30 GeV); thermal scenario only, no freeze-in line.
 """
@@ -187,7 +188,7 @@ def plot(xs, name, X1, fi=None, bars=False):
     fi = bool(fi)
     fig, ax = plt.subplots(figsize=(6.6, 5))
     X0, Y0, Y1 = 1e-3, (1e-13 if fi else 1e-10), 1e-1
-    for lname, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642019imj", "NA64", "C3"),
+    for lname, lab, c in (("BaBar_Lees2017lec", "BaBar", "C0"), ("NA64_NA642023wbi", "NA64", "C3"),
                           ("NA62_CortinaGil2019nuo", "NA62", "C2")):
         m, e = load(lname)
         ax.fill_between(m * xs, e, Y1, color=c, alpha=0.25, lw=0)
